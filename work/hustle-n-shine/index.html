@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rebooking reminders for Hustle n Shine (sample)</title>
+<meta name="description" content="Sample: automatic WhatsApp rebooking reminders for Hustle n Shine Mobile Detailing clients.">
+<meta name="theme-color" content="#06120e">
+<style>
+:root{
+  --bg:#06120e;--bg-2:#0a1c16;--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.16);
+  --text:#eef3f0;--muted:#9fb2aa;--dim:#6e8279;
+  --gold:#d8b25c;--gold-hi:#f3d690;--gold-lo:#a9802f;
+  --wa:#0b141a;--wa-in:#1f2c33;--wa-out:#005c4b;--wa-text:#e9edef;--wa-meta:#8696a0;
+  --glass:rgba(255,255,255,.045);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:var(--bg)}
+body{margin:0;font:17px/1.65 var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background:
+    radial-gradient(900px 600px at 78% -10%,rgba(216,178,92,.16),transparent 60%),
+    radial-gradient(700px 500px at -10% 30%,rgba(28,92,70,.35),transparent 60%),
+    radial-gradient(600px 400px at 50% 110%,rgba(216,178,92,.08),transparent 60%)}
+main,header,footer,.sample-bar{position:relative;z-index:1}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.03em;line-height:1.02}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.gold-text{background:linear-gradient(100deg,var(--gold-lo),var(--gold-hi) 45%,var(--gold) 70%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 .72rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.eyebrow::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.sample-bar{border-bottom:1px solid var(--line);color:var(--dim);font:500 .74rem/1 var(--mono);letter-spacing:.08em;text-align:center;padding:10px 16px;text-transform:uppercase}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:rgba(6,18,14,.72);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:-.01em}
+.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 .7rem var(--mono);color:#1a1306;background:linear-gradient(135deg,var(--gold-hi),var(--gold-lo));box-shadow:0 0 24px rgba(216,178,92,.35)}
+.brand small{display:block;color:var(--dim);font:500 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase}
+
+/* buttons */
+.pill{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 8px 0 24px;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none;border:0;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.pill i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal;transition:transform .2s ease}
+.pill:hover{transform:translateY(-2px)}
+.pill:hover i{transform:translateX(2px)}
+.pill.gold{color:#1a1306;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));box-shadow:0 0 0 1px rgba(255,235,180,.35) inset,0 10px 30px -8px rgba(216,178,92,.6),0 0 60px -10px rgba(216,178,92,.45)}
+.pill.gold i{background:#1a1306;color:var(--gold-hi)}
+.pill.glass{color:var(--text);background:var(--glass);border:1px solid var(--line-2);padding-right:24px;backdrop-filter:blur(10px)}
+.pill:focus-visible,.picker button:focus-visible,.btns button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* hero */
+.hero{position:relative;padding:72px 0 56px;overflow:hidden}
+.wordmark{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font:200 clamp(7rem,19vw,17rem)/1 var(--sans);letter-spacing:-.06em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(216,178,92,.10);pointer-events:none;user-select:none;z-index:0}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,5vw,4.5rem)}
+.hero p.sub{font-size:1.15rem;color:var(--muted);max-width:36ch;margin:24px 0 32px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.proof{display:flex;align-items:center;gap:16px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line);max-width:420px}
+.g{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--glass);border:1px solid var(--line-2);font:700 1.1rem var(--sans);color:var(--text)}
+.proof b{display:block;font-size:1.05rem}
+.proof span{color:var(--muted);font-size:.88rem}
+.stars{color:var(--gold);letter-spacing:3px;font-size:.85rem}
+
+/* stage */
+.picker{display:flex;gap:4px;justify-content:center;margin:0 auto 22px;padding:5px;border-radius:999px;background:var(--glass);border:1px solid var(--line);width:max-content;max-width:100%;backdrop-filter:blur(10px)}
+.picker button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:transparent;font:600 .86rem var(--sans);color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.picker button:hover{color:var(--text)}
+.picker button[aria-pressed="true"]{color:#1a1306;background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 4px 18px -4px rgba(216,178,92,.6)}
+.stage{position:relative;display:flex;justify-content:center;padding:10px 0 30px}
+.stage::before{content:"";position:absolute;left:50%;top:50%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(216,178,92,.28),rgba(216,178,92,.06) 55%,transparent);z-index:0}
+.stage::after{content:"";position:absolute;left:50%;bottom:0;width:70%;height:40px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);z-index:0}
+.phone{position:relative;z-index:1;width:min(360px,100%);padding:11px;border-radius:50px;background:linear-gradient(145deg,#2b3330,#0b0f0e 40%,#1c2320);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 0 2px #000,0 50px 90px -20px rgba(0,0,0,.8),0 0 80px -20px rgba(216,178,92,.35)}
+.phone::before{content:"";position:absolute;top:22px;left:50%;width:96px;height:26px;transform:translateX(-50%);background:#000;border-radius:20px;z-index:3}
+.screen{position:relative;background:var(--wa);border-radius:40px;overflow:hidden;display:flex;flex-direction:column;height:640px}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:40px;background:linear-gradient(160deg,rgba(255,255,255,.07),transparent 30%)}
+.wa-top{display:flex;align-items:center;gap:10px;padding:58px 16px 12px;background:#1f2c33;color:var(--wa-text)}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 .66rem var(--mono);color:#1a1306;background:linear-gradient(135deg,var(--gold-hi),var(--gold-lo))}
+.wa-top b{display:block;font-size:.92rem;font-weight:600}
+.wa-top small{color:var(--wa-meta);font-size:.72rem}
+.chat{flex:1;overflow-y:auto;padding:14px 12px 18px;display:flex;flex-direction:column;gap:8px;font-size:.88rem;line-height:1.42;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#374248 transparent;
+  background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:16px 16px}
+.day{align-self:center;background:#182229;color:var(--wa-meta);font-size:.7rem;padding:4px 10px;border-radius:8px;margin:6px 0}
+.msg{max-width:86%;padding:8px 10px 6px;border-radius:10px;color:var(--wa-text)}
+.msg.in{align-self:flex-start;background:var(--wa-in);border-top-left-radius:2px}
+.msg.out{align-self:flex-end;background:var(--wa-out);border-top-right-radius:2px}
+.msg .t{display:block;text-align:right;font-size:.66rem;color:var(--wa-meta);margin-top:2px}
+.btns{display:flex;flex-direction:column;gap:4px;align-self:flex-start;width:86%}
+.btns button{min-height:44px;background:var(--wa-in);color:#53bdeb;border:0;border-radius:8px;font:600 .86rem var(--sans);cursor:pointer;transition:background .15s}
+.btns button:hover:not(:disabled){background:#2a3942}
+.btns button:disabled{opacity:.4;cursor:default}
+.hint{align-self:center;color:var(--gold);font:500 .7rem var(--mono);letter-spacing:.06em;margin-top:6px}
+
+/* floating chips */
+.chip-float{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;font-size:.8rem;line-height:1.25;
+  background:rgba(12,28,22,.62);border:1px solid var(--line-2);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 20px 40px -12px rgba(0,0,0,.6)}
+.chip-float b{display:block;font-size:.86rem}
+.chip-float span{color:var(--muted)}
+.chip-float .dot{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(216,178,92,.15);color:var(--gold-hi);font-size:.9rem}
+.cf-1{left:-6%;top:22%}
+.cf-2{right:-8%;bottom:20%}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.chip-float,header,.picker{background:#0c1c16}}
+
+/* sections */
+section.band{padding:96px 0;position:relative}
+.panel{position:relative;border-radius:32px;padding:56px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(216,178,92,.5),transparent)}
+h2{font-size:clamp(2rem,4vw,3.3rem);margin-bottom:16px}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 44px;font-size:1.05rem}
+
+/* steps */
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative}
+.step{position:relative;border-radius:22px;padding:30px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px)}
+.step .n{font:500 .8rem var(--mono);letter-spacing:.14em;color:var(--gold)}
+.step h3{font-size:1.3rem;margin:22px 0 10px}
+.step p{margin:0;color:var(--muted);font-size:.95rem}
+.step .when{display:inline-block;margin-top:20px;font:500 .72rem var(--mono);letter-spacing:.06em;color:var(--gold-hi);padding:6px 12px;border-radius:999px;border:1px solid rgba(216,178,92,.3);background:rgba(216,178,92,.06)}
+.line-draw{position:absolute;left:0;right:0;top:-28px;height:2px;pointer-events:none}
+.line-draw path{stroke:url(#gl);stroke-width:1.5;fill:none}
+
+/* bento */
+.bento{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px}
+.tile{position:relative;border-radius:24px;padding:32px;background:var(--glass);border:1px solid var(--line);transition:transform .25s ease,border-color .25s ease;overflow:hidden}
+.tile:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.tile .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(216,178,92,.1);border:1px solid rgba(216,178,92,.25);color:var(--gold-hi);margin-bottom:22px}
+.tile .ico svg{width:22px;height:22px}
+.tile h3{font-size:1.25rem;margin-bottom:10px}
+.tile p{margin:0;color:var(--muted);font-size:.95rem}
+.tile.hi{background:linear-gradient(160deg,rgba(216,178,92,.22),rgba(216,178,92,.04) 60%),var(--bg-2);border-color:rgba(216,178,92,.35)}
+.tile.hi::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,rgba(243,214,144,.35),transparent)}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;font-weight:600;font-size:1.05rem;padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--gold);transition:transform .25s ease}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 22px;color:var(--muted);max-width:56ch}
+
+/* final */
+.final{position:relative;overflow:hidden;border-radius:36px;padding:88px 40px;text-align:center;border:1px solid rgba(216,178,92,.25);
+  background:radial-gradient(600px 300px at 50% 0%,rgba(216,178,92,.25),transparent 70%),linear-gradient(180deg,#0d221b,#081510)}
+.final::before{content:"";position:absolute;left:50%;bottom:-120px;width:520px;height:240px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(216,178,92,.35),transparent);pointer-events:none}
+.final h2{position:relative}
+.final p{position:relative;color:var(--muted);max-width:50ch;margin:0 auto 34px}
+.final .pill{position:relative}
+.reassure{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin-top:34px;font:500 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.reassure span::before{content:"✦ ";color:var(--gold)}
+footer{padding:40px 0 60px;color:var(--dim);font:500 .74rem var(--mono);letter-spacing:.06em;text-align:center}
+
+/* motion: only with JS and when allowed; hero is never hidden */
+@media (prefers-reduced-motion:no-preference){
+  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  .msg.pop,.btns.pop{animation:pop .35s ease both}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .phone{animation:float 7s ease-in-out infinite}
+  .cf-1{animation:float 6s ease-in-out -2s infinite}
+  .cf-2{animation:float 8s ease-in-out -4s infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .pill.gold::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:250% 100%;animation:sheen 4.5s ease-in-out infinite;pointer-events:none}
+  @keyframes sheen{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+  .js .line-draw path{stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 1.6s ease}
+  .js .in .line-draw path{stroke-dashoffset:0}
+}
+
+@media (max-width:920px){
+  .hero{padding-top:48px}
+  .hero-grid,.faq-grid{grid-template-columns:1fr;gap:40px}
+  .timeline,.bento{grid-template-columns:1fr}
+  .line-draw{display:none}
+  .panel{padding:32px 22px;border-radius:26px}
+  .final{padding:60px 22px}
+  header .pill{display:none}
+  .screen{height:580px}
+  .cf-1{left:0;top:auto;bottom:6%}
+  .cf-2{display:none}
+  section.band{padding:72px 0}
+}
+@media (max-width:420px){
+  .picker button{padding:0 12px;font-size:.8rem}
+  .wordmark{display:none}
+}
+</style>
+</head>
+<body>
+<div class="sample-bar">Sample for Anver at Hustle n Shine · by ISO Ltd · nothing here is live</div>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="mark">HnS</span><div>Hustle n Shine<small>Rebooking reminders</small></div></div>
+    <a class="pill gold" href="#demo">Try the demo <i>→</i></a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wordmark" aria-hidden="true">shine</div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Repeat bookings, on autopilot</span>
+      <h1>Bring every shine <span class="serif gold-text">back</span> on time.</h1>
+      <p class="sub">Right now the next wash is up to the client. This sends a friendly WhatsApp from you when it's due, with one tap to book.</p>
+      <div class="ctas">
+        <a class="pill gold" href="#demo">Tap through the demo <i>→</i></a>
+        <a class="pill glass" href="#how">How it works</a>
+      </div>
+      <div class="proof">
+        <span class="g">G</span>
+        <div><b>5.0 <span class="stars">★★★★★</span></b><span>13 Google reviews today. Every job adds an ask.</span></div>
+      </div>
+    </div>
+
+    <div id="demo">
+      <div class="picker" role="group" aria-label="Choose a package">
+        <button type="button" data-pkg="essential" aria-pressed="false">Essential</button>
+        <button type="button" data-pkg="signature" aria-pressed="true">Signature</button>
+        <button type="button" data-pkg="executive" aria-pressed="false">Executive</button>
+        <button type="button" data-pkg="ceramic" aria-pressed="false">Ceramic</button>
+      </div>
+      <div class="stage">
+        <div class="chip-float cf-1" aria-hidden="true"><span class="dot">★</span><div><b>Review link sent</b><span>same evening</span></div></div>
+        <div class="chip-float cf-2" aria-hidden="true"><span class="dot">✓</span><div><b>Rebooked</b><span>one tap, no chasing</span></div></div>
+        <div class="phone" aria-label="Example WhatsApp chat on a client's phone">
+          <div class="screen">
+            <div class="wa-top">
+              <div class="avatar">HnS</div>
+              <div><b>Hustle n Shine Mobile Detailing</b><small>Business account</small></div>
+            </div>
+            <div class="chat" id="chat" aria-live="polite">
+              <div class="day">After the Signature Detail</div>
+              <div class="msg in">Hi Lerato, Anver here from Hustle n Shine. Thanks for having me out today. Hope you're loving the finish on the Polo! If you were happy, a quick Google review helps a small business like mine a lot.<span class="t">17:40</span></div>
+              <div class="day">About 8 weeks later</div>
+              <div class="msg in">Hi Lerato, it's been about 8 weeks since your Signature Detail. A maintenance detail now keeps that protection working and the interior fresh. I come to you, home or work. Want me to book you in?<span class="t">09:00</span></div>
+              <div class="btns"><button type="button">Book my detail</button><button type="button">Remind me in 2 weeks</button><button type="button">Not now</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="panel reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>Three messages. <span class="serif gold-text">Sent for you.</span></h2>
+      <p class="lead">Finish the job and log it once. The reminders go out from your WhatsApp Business number at the timing you choose per package. Your current instant reply stays exactly as it is.</p>
+      <div class="timeline">
+        <svg class="line-draw" viewBox="0 0 1000 2" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#d8b25c" stop-opacity="0"/><stop offset=".5" stop-color="#f3d690"/><stop offset="1" stop-color="#d8b25c" stop-opacity="0"/></linearGradient></defs><path d="M0 1 H1000"/></svg>
+        <div class="step"><div class="n">001</div><h3>Thank you + review</h3><p>The evening after the job: a thank-you in your voice, with your Google review link.</p><span class="when">Same day</span></div>
+        <div class="step"><div class="n">002</div><h3>"It's time"</h3><p>When the next wash or maintenance detail is due, with one-tap booking.</p><span class="when">Timing you set</span></div>
+        <div class="step"><div class="n">003</div><h3>One gentle nudge</h3><p>Only if they tapped "remind me" or didn't answer. Then it stops. No spam.</p><span class="when">~2 weeks later</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <span class="eyebrow reveal">Why it pays</span>
+    <h2 class="reveal">Your best clients already <span class="serif gold-text">said yes once.</span></h2>
+    <p class="lead reveal">Your reviews talk about attention to detail and paintwork brought back to life. People who loved it come back when someone reminds them.</p>
+    <div class="bento">
+      <div class="tile hi reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.8L17 19l-5-3-5 3 1.4-5.9L4 9.3l5.8-.7z"/></svg></div><h3>Protects your ceramic work</h3><p>Coated cars get maintenance on time, so the coating keeps looking like your work, not a car that was left to fade.</p></div>
+      <div class="tile reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div><h3>Repeat work, no chasing</h3><p>No scrolling old chats to see who's due. The list runs itself.</p></div>
+      <div class="tile reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.3A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></div><h3>More Google reviews</h3><p>Every happy client gets the link the same day, while the shine is fresh.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap faq-grid">
+    <div class="reveal">
+      <span class="eyebrow">Questions</span>
+      <h2>Fair <span class="serif gold-text">questions.</span></h2>
+      <p class="lead" style="margin-bottom:0">Anything else, ask in our WhatsApp chat.</p>
+    </div>
+    <div class="reveal">
+      <details><summary>Does this replace my current auto-reply?</summary><p>No. Your instant reply keeps handling new enquiries. This only adds messages after a job is done.</p></details>
+      <details><summary>Who chooses the timing?</summary><p>You do, per package. The weeks shown in this sample are examples only.</p></details>
+      <details><summary>Can clients stop the messages?</summary><p>Yes. "Not now" stops that reminder, and any client can opt out at any time.</p></details>
+      <details><summary>What do I do after each job?</summary><p>Log the client, car and package once, from your phone. That's it.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="final reveal">
+      <span class="eyebrow">Next step</span>
+      <h2>Want this running for <span class="serif gold-text">Hustle n Shine?</span></h2>
+      <p>Reply in our WhatsApp chat with the timing you'd like for each package, and anything you'd change in the wording.</p>
+      <a class="pill gold" href="#demo">Try the demo again <i>↺</i></a>
+      <div class="reassure"><span>Your number, your voice</span><span>You set the timing</span><span>Clients can opt out</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Sample by ISO Ltd for Hustle n Shine Mobile Detailing · client name and car are examples</footer>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var flows = {
+    essential:{label:'Essential Detail',wait:'4 weeks',car:'Hilux',tip:'A quick Essential keeps that clean look going.'},
+    signature:{label:'Signature Detail',wait:'8 weeks',car:'Polo',tip:'A maintenance detail now keeps that protection working and the interior fresh.'},
+    executive:{label:'Executive Detail',wait:'8 weeks',car:'BMW',tip:'A maintenance detail now keeps that show-piece finish protected.'},
+    ceramic:{label:'ceramic coating',wait:'3 months',car:'Golf',tip:'A maintenance wash now keeps the coating beading and protecting like day one.'}
+  };
+  var chat = document.getElementById('chat');
+  var timers = [];
+
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+  function add(node, delay){
+    timers.push(setTimeout(function(){
+      if(!reduce) node.classList.add('pop');
+      chat.appendChild(node);
+      chat.scrollTop = chat.scrollHeight;
+    }, reduce ? 0 : delay));
+  }
+  function clear(){ timers.forEach(clearTimeout); timers=[]; chat.innerHTML=''; }
+  function buttons(list, onPick){
+    var b = el('div','btns');
+    list.forEach(function(txt){
+      var btn = el('button',null,txt); btn.type='button';
+      btn.addEventListener('click', function(){
+        b.querySelectorAll('button').forEach(function(x){x.disabled=true;});
+        onPick(txt);
+      });
+      b.appendChild(btn);
+    });
+    return b;
+  }
+  function out(txt,t){ return el('div','msg out', txt+'<span class="t">'+t+' ✓✓</span>'); }
+  function inn(txt,t){ return el('div','msg in', txt+'<span class="t">'+t+'</span>'); }
+
+  function play(key){
+    var f = flows[key]; clear();
+    add(el('div','day','After the '+f.label), 0);
+    add(inn('Hi Lerato, Anver here from Hustle n Shine. Thanks for having me out today. Hope you\'re loving the finish on the '+f.car+'! If you were happy, a quick Google review helps a small business like mine a lot.','17:40'), 300);
+    add(el('div','day','About '+f.wait+' later'), 1100);
+    add(inn('Hi Lerato, it\'s been about '+f.wait+' since your '+f.label+'. '+f.tip+' I come to you, home or work. Want me to book you in?','09:00'), 1500);
+    add(buttons(['Book my detail','Remind me in 2 weeks','Not now'], pick), 2100);
+    add(el('div','hint','Tap a button to see what happens'), 2300);
+  }
+  function pick(choice){
+    var hint = chat.querySelector('.hint'); if(hint) hint.remove();
+    add(out(choice,'09:12'), 0);
+    if(choice==='Book my detail'){
+      add(inn('Great! Which day suits you this week?','09:12'), 600);
+      add(buttons(['Thursday morning','Friday afternoon','Saturday'], function(day){
+        add(out(day,'09:13'),0);
+        add(inn('Booked for '+day+'. I\'ll confirm the exact time and your address the day before. See you then! Anver','09:13'),600);
+        add(el('div','day','Anver gets: new booking, Lerato, '+day),1300);
+      }), 1100);
+    } else if(choice==='Remind me in 2 weeks'){
+      add(inn('No problem, I\'ll check in again in 2 weeks. Enjoy the shine in the meantime!','09:12'), 600);
+      add(el('div','day','Reminder set for 2 weeks'), 1200);
+    } else {
+      add(inn('All good, thanks Lerato. Whenever you\'re ready, just message here.','09:12'), 600);
+      add(el('div','day','No more reminders for this job'), 1200);
+    }
+  }
+
+  chat.querySelectorAll('.btns button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      chat.querySelectorAll('.btns button').forEach(function(x){x.disabled=true;});
+      pick(btn.textContent);
+    });
+  });
+  document.querySelectorAll('.picker button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.picker button').forEach(function(x){x.setAttribute('aria-pressed', x===btn?'true':'false');});
+      play(btn.dataset.pkg);
+    });
+  });
+
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:.15});
+    document.querySelectorAll('.reveal').forEach(function(n,i){ n.style.transitionDelay=(i%3*80)+'ms'; io.observe(n); });
+  } else { document.querySelectorAll('.reveal').forEach(function(n){n.classList.add('in');}); }
+})();
+</script>
+</body>
+</html>

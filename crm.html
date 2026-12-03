@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM | ISO</title>
+<meta name="description" content="One place for every lead, quote and job, with the next step always scheduled.">
+<meta name="theme-color" content="#04070a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600&family=Unbounded:wght@300;600;700&display=swap">
+<link rel="stylesheet" href="css/v2.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div><div class="thirds" aria-hidden="true"></div>
+<div class="labels"></div>
+<div class="cursor" aria-hidden="true"></div><div class="fade" aria-hidden="true"></div>
+
+<header class="nav">
+  <a href="index.html" class="logo" aria-label="ISO home"><i></i><span>ISO</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="websites.html">Websites</a></li>
+    <li><a href="follow-up.html">Follow-up</a></li>
+    <li><a href="crm.html" aria-current="page">CRM</a></li>
+    <li><a href="integrations.html">Integrations</a></li>
+    <li><a href="start.html">Start</a></li>
+  </ul></nav>
+</header>
+
+<main id="main">
+  <section class="scene">
+    <div class="credit l"><div class="blk">
+      <span class="tag">ISO &nbsp;//&nbsp; System 03 &nbsp;//&nbsp; CRM</span>
+      <h1>Every client, <span class="serif glow">remembered.</span></h1>
+      <p class="sub">One place for every lead, quote and job, with the next step always scheduled.</p>
+      <div data-feat class="swap" style="margin-top:34px;padding-left:18px;border-left:1px solid var(--cyan)">
+        <span class="mono" data-feat-name style="color:var(--cyan)">New lead</span>
+        <p style="color:var(--ink);margin-top:6px;max-width:38ch">Every enquiry lands in one place with where it came from.</p>
+      </div>
+      <p class="mono" style="margin-top:22px">Touch a crystal to explore</p>
+      <noscript><ul><li><b>New lead</b> Every enquiry lands in one place with where it came from.</li><li><b>Quoted</b> Quotes are tracked with amounts, dates and status.</li><li><b>Following up</b> Nothing slips. The next step is always on the calendar.</li><li><b>Won</b> See what you won, what it was worth and where it came from.</li><li><b>Reviewed</b> Finished jobs turn into reviews and referrals.</li></ul></noscript>
+    </div></div>
+  </section>
+
+  <section class="scene" id="work">
+    <div class="credit l"><div class="blk">
+      <span class="tag c">Past work &nbsp;//&nbsp; drag the ring</span>
+      <div data-g class="swap">
+        <div class="idx" data-g-idx style="font:300 clamp(3rem,6vw,5.4rem)/1 var(--f-display);letter-spacing:-.05em"></div>
+        <h2 data-g-name style="font-size:clamp(1.6rem,2.6vw,2.6rem);margin:16px 0 8px"></h2>
+        <p class="sub" data-g-desc style="margin-top:0;min-height:5em"></p>
+        <div class="tags" data-g-tags></div>
+      </div>
+      <div class="row">
+        <button class="btn glow-b" data-g-open type="button">Open live sample<span class="ico" aria-hidden="true">&#8599;</span></button>
+        <div class="arrows"><button data-g-prev type="button" aria-label="Previous sample">&#8592;</button><button data-g-next type="button" aria-label="Next sample">&#8594;</button></div>
+      </div>
+      <noscript><ul><li><a href="work/life-kitchens/system.html" target="_blank" rel="noopener">Life Kitchens Co: Quote Desk</a>: The owner&#x27;s side of the system: every quote, follow-up and review request in one calm desk.</li></ul></noscript>
+    </div></div>
+  </section>
+  <section class="scene">
+    <div class="credit l"><div class="blk">
+      <span class="tag">Start a project</span>
+      <h2>Need a CRM? <span class="serif glow">Build your brief.</span></h2>
+      <p class="sub">Pick what you need in 3D, add your details, and your brief lands with our team.</p>
+      <div class="row"><a class="btn glow-b" href="start.html?need=crm">Build your brief<span class="ico" aria-hidden="true">&#8599;</span></a></div>
+    </div></div>
+  </section>
+</main>
+
+<div class="hud mono" aria-hidden="true"><span>Scene <b data-scene>01</b> / 03</span><span class="bar"><i></i></span></div>
+<div class="hint mono" aria-hidden="true">Touch the crystals &middot; G for thirds</div>
+<div class="scroll-cue mono" aria-hidden="true">Scroll<i></i></div>
+
+<script type="application/json" id="data">{"key": "crm", "features": [{"name": "New lead", "desc": "Every enquiry lands in one place with where it came from."}, {"name": "Quoted", "desc": "Quotes are tracked with amounts, dates and status."}, {"name": "Following up", "desc": "Nothing slips. The next step is always on the calendar."}, {"name": "Won", "desc": "See what you won, what it was worth and where it came from."}, {"name": "Reviewed", "desc": "Finished jobs turn into reviews and referrals."}], "samples": [{"name": "Life Kitchens Co: Quote Desk", "desc": "The owner's side of the system: every quote, follow-up and review request in one calm desk.", "tags": ["Quote tracking", "Follow-ups", "Reviews"], "url": "work/life-kitchens/system.html", "img": "img/work/life-kitchens-desk.webp"}]}</script>
+<script type="module" src="js/client.js"></script>
+</body>
+</html>

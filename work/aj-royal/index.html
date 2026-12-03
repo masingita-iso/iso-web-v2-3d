@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enquiry desk for A.J Royal CCTV (sample)</title>
+<meta name="description" content="Sample: a WhatsApp auto-reply that catches Google enquiries for A.J Royal CCTV while you're on installs.">
+<meta name="theme-color" content="#050b1a">
+<style>
+:root{
+  --bg:#050b1a;--bg-2:#0a1430;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);
+  --text:#eef2fb;--muted:#9aa6c4;--dim:#69749a;
+  --royal:#3d6bff;--royal-hi:#8aa6ff;--gold:#e3b65a;--gold-hi:#f6d98f;--green:#34d399;
+  --wa:#0b141a;--wa-in:#1f2c33;--wa-out:#005c4b;--wa-text:#e9edef;--wa-meta:#8696a0;--wa-blue:#53bdeb;
+  --glass:rgba(255,255,255,.045);
+  --sans:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:var(--bg);scroll-behavior:smooth}
+body{margin:0;font:17px/1.65 var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 600px at 85% -10%,rgba(61,107,255,.22),transparent 60%),
+    radial-gradient(700px 500px at -10% 40%,rgba(61,107,255,.12),transparent 60%),
+    radial-gradient(500px 300px at 50% 105%,rgba(227,182,90,.08),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+main,header,footer,.sample-bar{position:relative;z-index:1}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.03em;line-height:1.04}
+a{color:inherit}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.grad{background:linear-gradient(100deg,var(--royal-hi),#c9d6ff 40%,var(--gold-hi) 75%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 .72rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--royal-hi);margin-bottom:18px}
+.eyebrow::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--royal-hi))}
+.sample-bar{border-bottom:1px solid var(--line);color:var(--dim);font:500 .72rem/1 var(--mono);letter-spacing:.08em;text-align:center;padding:10px 16px;text-transform:uppercase}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(5,11,26,.72);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600}
+.mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font:700 .72rem var(--mono);color:#fff;background:linear-gradient(135deg,var(--royal-hi),var(--royal) 55%,#1b2f8a);box-shadow:0 0 24px rgba(61,107,255,.45)}
+.brand small{display:block;color:var(--dim);font:500 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase}
+
+/* buttons */
+.pill{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 8px 0 24px;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none;border:0;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;overflow:hidden}
+.pill i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal;transition:transform .2s}
+.pill:hover{transform:translateY(-2px)}
+.pill:hover i{transform:translateX(2px)}
+.pill.primary{color:#fff;background:linear-gradient(180deg,#5b82ff,var(--royal) 60%,#2a4fd6);box-shadow:0 0 0 1px rgba(170,190,255,.35) inset,0 12px 34px -10px rgba(61,107,255,.75),0 0 60px -12px rgba(61,107,255,.6)}
+.pill.primary i{background:rgba(255,255,255,.16)}
+.pill.glass{color:var(--text);background:var(--glass);border:1px solid var(--line-2);padding-right:24px;backdrop-filter:blur(10px)}
+.pill.small{min-height:44px;padding:0 6px 0 18px;font-size:.88rem}
+.pill.small i{width:32px;height:32px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* hero */
+.hero{padding:76px 0 36px;text-align:center}
+.hero h1{font-size:clamp(2.6rem,6vw,4.8rem);max-width:15ch;margin:0 auto}
+.hero p.sub{font-size:1.15rem;color:var(--muted);max-width:52ch;margin:22px auto 30px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.quote-chip{display:inline-flex;align-items:center;gap:12px;margin-top:34px;padding:10px 18px 10px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+.quote-chip b{color:var(--text);font-weight:600}
+.quote-chip .q{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(227,182,90,.14);color:var(--gold-hi);font-family:var(--serif);font-size:1.2rem}
+
+/* demo */
+.demo{padding:40px 0 90px}
+.demo-shell{position:relative;border-radius:36px;padding:28px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));border:1px solid var(--line);overflow:hidden}
+.demo-shell::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(138,166,255,.7),transparent)}
+.demo-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;border:1px solid var(--line);font-size:.8rem;color:var(--dim);transition:all .3s ease}
+.st b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 .68rem var(--mono);background:rgba(255,255,255,.06)}
+.st.on{color:var(--text);border-color:rgba(138,166,255,.45);background:rgba(61,107,255,.12)}
+.st.on b{background:var(--royal);color:#fff}
+.st.done{color:var(--muted)}
+.st.done b{background:var(--green);color:#03261a}
+.controls{display:flex;gap:8px}
+.demo-grid{position:relative;display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;gap:0}
+.col-label{font:600 .7rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);text-align:center;margin-bottom:14px}
+
+/* phone */
+.phone-wrap{display:flex;flex-direction:column;align-items:center}
+.phone{position:relative;width:min(340px,100%);padding:10px;border-radius:48px;background:linear-gradient(145deg,#2a3142,#0a0d16 40%,#1b2130);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 0 2px #000,0 40px 80px -24px rgba(0,0,0,.85),0 0 90px -30px rgba(61,107,255,.6)}
+.phone::before{content:"";position:absolute;top:20px;left:50%;width:92px;height:25px;transform:translateX(-50%);background:#000;border-radius:20px;z-index:3}
+.screen{position:relative;background:var(--wa);border-radius:39px;overflow:hidden;display:flex;flex-direction:column;height:600px}
+.wa-top{display:flex;align-items:center;gap:10px;padding:54px 14px 11px;background:#1f2c33;color:var(--wa-text)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 .62rem var(--mono);color:#fff;background:linear-gradient(135deg,var(--royal-hi),var(--royal))}
+.wa-top b{display:block;font-size:.9rem;font-weight:600}
+.wa-top small{color:var(--wa-meta);font-size:.7rem}
+.chat{flex:1;overflow-y:auto;padding:12px 10px 16px;display:flex;flex-direction:column;gap:7px;font-size:.86rem;line-height:1.42;scroll-behavior:smooth;scrollbar-width:none;
+  background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:16px 16px}
+.chat::-webkit-scrollbar{display:none}
+.day{align-self:center;background:#182229;color:var(--wa-meta);font-size:.68rem;padding:4px 10px;border-radius:8px;margin:4px 0}
+.msg{max-width:84%;padding:7px 10px 5px;border-radius:10px;color:var(--wa-text)}
+.msg.in{align-self:flex-start;background:var(--wa-in);border-top-left-radius:2px}
+.msg.out{align-self:flex-end;background:var(--wa-out);border-top-right-radius:2px}
+.msg .t{display:block;text-align:right;font-size:.64rem;color:var(--wa-meta);margin-top:2px}
+.msg .tag{display:inline-block;font:600 .6rem var(--mono);letter-spacing:.08em;color:var(--gold-hi);margin-bottom:3px}
+.msg.photo{padding:4px}
+.msg.photo svg{display:block;width:180px;height:120px;border-radius:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-self:flex-end;width:84%}
+.opts button{min-height:44px;background:var(--wa-in);color:var(--wa-blue);border:0;border-radius:8px;font:600 .82rem var(--sans);cursor:pointer;transition:background .15s,transform .15s}
+.opts button:hover:not(:disabled){background:#2a3942}
+.opts button:disabled{opacity:.35;cursor:default}
+.opts button.pulse{box-shadow:0 0 0 2px var(--gold);background:#2a3942}
+.typing{align-self:flex-start;background:var(--wa-in);border-radius:10px;padding:10px 12px;display:flex;gap:4px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--wa-meta);animation:blink 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.hint{align-self:center;color:var(--gold-hi);font:500 .68rem var(--mono);letter-spacing:.06em;margin-top:4px;text-align:center}
+
+/* connector */
+.conn{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
+.conn svg{width:64px;height:24px;overflow:visible}
+.conn path{stroke:rgba(138,166,255,.35);stroke-width:2;fill:none;stroke-dasharray:4 6}
+.conn .dot{fill:var(--royal-hi);filter:drop-shadow(0 0 6px var(--royal))}
+
+/* enquiry card */
+.card-wrap{display:flex;flex-direction:column;align-items:center}
+.card{position:relative;width:min(400px,100%);border-radius:26px;padding:24px;background:linear-gradient(180deg,rgba(20,32,68,.9),rgba(10,18,40,.92));border:1px solid var(--line-2);box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(61,107,255,.08)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.card-head h3{font-size:1.15rem}
+.card-head small{display:block;color:var(--dim);font:500 .7rem var(--mono);letter-spacing:.08em;margin-top:4px}
+.badge{flex:none;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font:600 .7rem var(--mono);letter-spacing:.04em;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line);transition:all .35s ease}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.live{color:var(--gold-hi);border-color:rgba(227,182,90,.35);background:rgba(227,182,90,.08)}
+.badge.ready{color:var(--green);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);box-shadow:0 0 24px -6px rgba(52,211,153,.6)}
+.fields{display:grid;gap:8px}
+.f{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:.9rem;transition:border-color .4s,background .4s}
+.f span{color:var(--dim);font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.f b{font-weight:600;color:var(--dim);font-style:italic;font-weight:400}
+.f.filled{border-color:rgba(138,166,255,.35);background:rgba(61,107,255,.08)}
+.f.filled b{color:var(--text);font-style:normal;font-weight:600}
+.f.flash{animation:flash .9s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(138,166,255,.6)}100%{box-shadow:0 0 0 10px rgba(138,166,255,0)}}
+.reply-time{display:flex;align-items:center;justify-content:space-between;margin:16px 0;padding:12px 14px;border-radius:14px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);font-size:.85rem;color:var(--muted)}
+.reply-time b{color:var(--green);font:600 .95rem var(--mono)}
+.card .pill{width:100%;justify-content:space-between}
+.card .pill:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.mini{display:none}
+@media (max-width:920px){
+  .mini{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:10px;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid rgba(138,166,255,.4);background:rgba(10,20,48,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);font:600 .82rem var(--sans);box-shadow:0 16px 40px -10px rgba(0,0,0,.8);cursor:pointer;white-space:nowrap}
+  .mini.show{display:inline-flex}
+  .mini.ready{border-color:rgba(52,211,153,.5);color:var(--green)}
+  .mini b{font:600 .78rem var(--mono);color:var(--royal-hi)}
+}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;z-index:50;padding:12px 18px;border-radius:14px;background:#0f1b3d;border:1px solid rgba(52,211,153,.4);color:var(--text);font-size:.88rem;box-shadow:0 20px 40px -10px rgba(0,0,0,.7);transition:all .3s ease;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* sections */
+section.band{padding:90px 0}
+h2{font-size:clamp(2rem,4vw,3.2rem);margin-bottom:14px}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 42px;font-size:1.05rem}
+.center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}
+
+/* listing makeover */
+.toggle{display:inline-flex;padding:5px;border-radius:999px;background:var(--glass);border:1px solid var(--line);margin-bottom:28px}
+.toggle button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:transparent;color:var(--muted);font:600 .9rem var(--sans);cursor:pointer;transition:all .25s}
+.toggle button[aria-pressed="true"]{background:linear-gradient(180deg,#5b82ff,var(--royal));color:#fff;box-shadow:0 6px 20px -6px rgba(61,107,255,.7)}
+.listing{max-width:520px;margin:0 auto;text-align:left;border-radius:24px;overflow:hidden;background:#fff;color:#202124;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 80px -30px rgba(61,107,255,.5)}
+.listing .cover{height:120px;background:linear-gradient(135deg,#1c2541,#3a506b);position:relative;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font:500 .78rem var(--mono);letter-spacing:.08em}
+.listing .body{padding:20px 22px 22px}
+.listing h3{font-size:1.35rem;letter-spacing:-.01em;color:#202124}
+.listing .cat{color:#5f6368;font-size:.88rem;margin:4px 0 14px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eceff1;font-size:.92rem}
+.row .ic{width:22px;text-align:center;color:#5f6368}
+.row .missing{color:#c5221f;font-weight:500}
+.row .added{color:#137333;font-weight:600}
+.row small{margin-left:auto;font:600 .66rem var(--mono);letter-spacing:.06em;padding:3px 8px;border-radius:999px}
+.row small.no{background:#fce8e6;color:#c5221f}
+.row small.yes{background:#e6f4ea;color:#137333}
+.stars{color:#fbbc04;letter-spacing:2px}
+.note{color:var(--dim);font-size:.8rem;margin-top:16px}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.how .c{position:relative;border-radius:24px;padding:30px;background:var(--glass);border:1px solid var(--line);transition:transform .25s,border-color .25s}
+.how .c:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.how .n{font:500 .78rem var(--mono);letter-spacing:.16em;color:var(--royal-hi)}
+.how h3{font-size:1.25rem;margin:20px 0 10px}
+.how p{margin:0;color:var(--muted);font-size:.95rem}
+.how .c.hi{background:linear-gradient(160deg,rgba(61,107,255,.22),rgba(61,107,255,.04) 60%),var(--bg-2);border-color:rgba(138,166,255,.35)}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;font-weight:600;font-size:1.05rem;padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--royal-hi);transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 22px;color:var(--muted);max-width:56ch}
+
+/* final */
+.final{position:relative;overflow:hidden;border-radius:36px;padding:84px 36px;text-align:center;border:1px solid rgba(138,166,255,.25);
+  background:radial-gradient(600px 300px at 50% 0%,rgba(61,107,255,.35),transparent 70%),linear-gradient(180deg,#0c1735,#070e22)}
+.final p{color:var(--muted);max-width:48ch;margin:0 auto 32px}
+.reassure{display:flex;flex-wrap:wrap;justify-content:center;gap:26px;margin-top:32px;font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.reassure span::before{content:"✦ ";color:var(--gold)}
+footer{padding:40px 0 60px;color:var(--dim);font:500 .72rem var(--mono);letter-spacing:.06em;text-align:center}
+
+@media (prefers-reduced-motion:no-preference){
+  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  .msg.pop,.opts.pop{animation:pop .3s ease both}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .conn .dot{animation:travel 2.2s ease-in-out infinite}
+  @keyframes travel{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(56px);opacity:0}}
+  .pill.primary::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:250% 100%;animation:sheen 4.5s ease-in-out infinite;pointer-events:none}
+  @keyframes sheen{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+}
+@media (prefers-reduced-motion:reduce){.typing span{animation:none;opacity:.6}}
+
+@media (max-width:920px){
+  .demo-grid{grid-template-columns:1fr;gap:28px}
+  .conn{height:36px}.conn svg{transform:rotate(90deg)}
+  .how,.faq-grid{grid-template-columns:1fr}
+  .faq-grid{gap:30px}
+  .demo-shell{padding:18px;border-radius:28px}
+  .final{padding:56px 22px}
+  header .pill{display:none}
+  section.band{padding:70px 0}
+}
+@media (max-width:420px){
+  .wrap{padding:0 16px}
+  .st{padding:6px 10px 6px 6px;font-size:.72rem}
+  .f{grid-template-columns:92px 1fr;padding:10px 12px}
+  .screen{height:560px}
+}
+</style>
+</head>
+<body>
+<div class="sample-bar">Sample for A.J Royal CCTV · by ISO Ltd · nothing here is live</div>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="mark">AJ</span><div>A.J Royal CCTV<small>Enquiry desk</small></div></div>
+    <a class="pill primary small" href="#demo">Watch it work <i>→</i></a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Google enquiries, caught while you're on site</span>
+    <h1>Every enquiry answered. <span class="serif grad">Even up a ladder.</span></h1>
+    <p class="sub">When a Google message lands mid-install, WhatsApp answers in seconds, collects the job details, and hands you a card that's ready to quote in QuickBooks.</p>
+    <div class="ctas">
+      <a class="pill primary" href="#demo" data-play>Play the demo <i>▶</i></a>
+      <a class="pill glass" href="#listing">See the Google fix</a>
+    </div>
+    <div class="quote-chip"><span class="q">“</span><span>You said <b>Google is booming.</b> This makes sure none of it slips.</span></div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="demo-shell reveal">
+      <div class="demo-top">
+        <div class="steps" aria-label="Demo progress">
+          <div class="st" data-st="1"><b>1</b>Message in</div>
+          <div class="st" data-st="2"><b>2</b>Instant reply</div>
+          <div class="st" data-st="3"><b>3</b>Details captured</div>
+          <div class="st" data-st="4"><b>4</b>Ready to quote</div>
+        </div>
+        <div class="controls">
+          <button class="pill primary small" type="button" id="play">Play demo <i>▶</i></button>
+          <button class="pill glass small" type="button" id="reset" style="padding-right:18px">Restart</button>
+        </div>
+      </div>
+
+      <div class="demo-grid">
+        <div class="phone-wrap">
+          <div class="col-label">Your client's WhatsApp</div>
+          <div class="phone">
+            <div class="screen">
+              <div class="wa-top">
+                <div class="avatar">AJ</div>
+                <div><b>A.J Royal CCTV</b><small>Business account</small></div>
+              </div>
+              <div class="chat" id="chat" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="conn" aria-hidden="true"><svg viewBox="0 0 64 24"><path d="M2 12 H62"/><circle class="dot" cx="4" cy="12" r="4"/></svg></div>
+
+        <div class="card-wrap">
+          <div class="col-label">What you see</div>
+          <div class="card" aria-live="polite">
+            <div class="card-head">
+              <div><h3>New enquiry</h3><small id="cardTime">Waiting for a message…</small></div>
+              <span class="badge" id="badge">Idle</span>
+            </div>
+            <div class="fields">
+              <div class="f" data-k="name"><span>Client</span><b>—</b></div>
+              <div class="f" data-k="source"><span>From</span><b>—</b></div>
+              <div class="f" data-k="type"><span>Property</span><b>—</b></div>
+              <div class="f" data-k="area"><span>Area</span><b>—</b></div>
+              <div class="f" data-k="cams"><span>Cameras</span><b>—</b></div>
+              <div class="f" data-k="photo"><span>Photos</span><b>—</b></div>
+            </div>
+            <div class="reply-time"><span>First reply sent in</span><b id="rt">—</b></div>
+            <button class="pill primary" type="button" id="copy" disabled>Copy details for QuickBooks <i>⧉</i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="listing" style="padding-top:20px">
+  <div class="wrap center">
+    <span class="eyebrow reveal">Your Google listing</span>
+    <h2 class="reveal">Same listing. <span class="serif grad">More reasons to pick you.</span></h2>
+    <p class="lead reveal">Today the listing shows no area, hours, reviews or website, and Google still sends you work. Filling those in gives searchers more reasons to choose you over the next result.</p>
+    <div class="toggle reveal" role="group" aria-label="Listing view">
+      <button type="button" data-view="before" aria-pressed="true">Today</button>
+      <button type="button" data-view="after" aria-pressed="false">After the tidy-up</button>
+    </div>
+    <div class="listing reveal" id="listingCard">
+      <div class="cover">2 photos today</div>
+      <div class="body">
+        <h3>A.J Royal cctv</h3>
+        <div class="cat">Security system supplier</div>
+        <div class="row" data-r="area"><span class="ic">📍</span><span class="v missing">No area shown</span><small class="no">MISSING</small></div>
+        <div class="row" data-r="hours"><span class="ic">🕒</span><span class="v missing">No hours</span><small class="no">MISSING</small></div>
+        <div class="row" data-r="reviews"><span class="ic">★</span><span class="v missing">No reviews yet</span><small class="no">MISSING</small></div>
+        <div class="row" data-r="web"><span class="ic">🌐</span><span class="v missing">No website</span><small class="no">MISSING</small></div>
+      </div>
+    </div>
+    <p class="note reveal">"After" uses placeholders: your real areas and hours go in.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <span class="eyebrow reveal">How it works</span>
+    <h2 class="reveal">Set up once. <span class="serif grad">Works while you work.</span></h2>
+    <p class="lead reveal">Runs on your own WhatsApp Business number. You keep quoting in QuickBooks the way you do now.</p>
+    <div class="how">
+      <div class="c reveal"><div class="n">001</div><h3>Message lands</h3><p>Someone finds you on Google and taps WhatsApp. You're on an install.</p></div>
+      <div class="c hi reveal"><div class="n">002</div><h3>Answered in seconds</h3><p>A friendly reply in your name asks home or business, area, camera count and a photo.</p></div>
+      <div class="c reveal"><div class="n">003</div><h3>You quote</h3><p>Off site, you open one card with everything you need and drop it into QuickBooks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap faq-grid">
+    <div class="reveal">
+      <span class="eyebrow">Questions</span>
+      <h2>Fair <span class="serif grad">questions.</span></h2>
+    </div>
+    <div class="reveal">
+      <details><summary>Does it replace me talking to clients?</summary><p>No. It only covers the first minutes, so the client knows they've been heard. You still send the quote and close the job.</p></details>
+      <details><summary>Does it connect straight into QuickBooks?</summary><p>In this sample, the card lines the details up to copy into a QuickBooks estimate. A direct link can be looked at later if you want it.</p></details>
+      <details><summary>Can I change the questions and wording?</summary><p>Yes. Everything here is a draft written for this sample, in your name.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="final reveal">
+      <span class="eyebrow">Next step</span>
+      <h2>Want this running for <span class="serif grad">A.J Royal?</span></h2>
+      <p>Reply in our WhatsApp chat with anything you'd change, and the areas you cover.</p>
+      <a class="pill primary" href="#demo" data-play>Play the demo again <i>↺</i></a>
+      <div class="reassure"><span>Your number, your name</span><span>Keep QuickBooks</span><span>Change anything</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Sample by ISO Ltd for A.J Royal CCTV · client names, areas and hours are examples</footer>
+<button type="button" class="mini" id="mini" aria-label="Jump to the enquiry card">Your card <b id="miniN">0/6</b> captured ↓</button>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var chat = document.getElementById('chat');
+  var badge = document.getElementById('badge');
+  var copyBtn = document.getElementById('copy');
+  var data = {};
+  var timers = [], run = 0, auto = false;
+
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+  function wait(ms){ return new Promise(function(r){ timers.push(setTimeout(r, reduce ? Math.min(ms,60) : ms)); }); }
+  function put(node){ if(!reduce) node.classList.add('pop'); chat.appendChild(node); chat.scrollTop = chat.scrollHeight; }
+  function inMsg(t,time){ put(el('div','msg in', t+'<span class="t">'+time+'</span>')); }
+  function outMsg(t,time,tag){ put(el('div','msg out', (tag?'<span class="tag">'+tag+'</span><br>':'')+t+'<span class="t">'+time+' ✓✓</span>')); }
+  function step(n){ document.querySelectorAll('.st').forEach(function(s){ var k=+s.dataset.st; s.classList.toggle('on',k===n); s.classList.toggle('done',k<n); }); }
+  var mini = document.getElementById('mini');
+  function miniUpdate(ready){
+    var n = Object.keys(data).length;
+    mini.classList.toggle('show', n>0);
+    mini.classList.toggle('ready', !!ready);
+    mini.innerHTML = ready ? 'Card ready to quote ✓ ↓' : 'Your card <b>'+n+'/6</b> captured ↓';
+  }
+  mini.addEventListener('click', function(){ document.querySelector('.card').scrollIntoView({block:'center'}); });
+  function setField(k,v){ data[k]=v; var f=document.querySelector('.f[data-k="'+k+'"]'); f.querySelector('b').textContent=v; f.classList.add('filled'); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); miniUpdate(false); }
+  async function typing(ms){ var t=el('div','typing','<span></span><span></span><span></span>'); put(t); await wait(ms); t.remove(); }
+
+  function ask(options, onPick){
+    return new Promise(function(resolve){
+      var box = el('div','opts');
+      options.forEach(function(o){
+        var b = el('button',null,o); b.type='button';
+        b.addEventListener('click', function(){ box.querySelectorAll('button').forEach(function(x){x.disabled=true;}); resolve(o); });
+        box.appendChild(b);
+      });
+      put(box);
+      if(auto){ var pick = options[onPick||0]; var btn=[].find.call(box.querySelectorAll('button'),function(x){return x.textContent===pick;});
+        timers.push(setTimeout(function(){ btn.classList.add('pulse'); }, reduce?0:500));
+        timers.push(setTimeout(function(){ btn.click(); }, reduce?60:1300)); }
+      else { var h=el('div','hint','Tap an answer, like the client would'); put(h); box._hint=h; }
+    }).then(function(v){ var h=chat.querySelector('.hint'); if(h) h.remove(); return v; });
+  }
+
+  function photoSvg(){
+    return '<svg viewBox="0 0 180 120" role="img" aria-label="Photo of the house front"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa7d9"/><stop offset="1" stop-color="#cfe0f2"/></linearGradient></defs><rect width="180" height="120" fill="url(#sky)"/><rect y="92" width="180" height="28" fill="#6b8f4e"/><polygon points="40,52 90,22 140,52" fill="#8c3b2e"/><rect x="48" y="52" width="84" height="44" fill="#efe6d6"/><rect x="62" y="64" width="18" height="16" fill="#41566e"/><rect x="100" y="64" width="18" height="16" fill="#41566e"/><rect x="83" y="72" width="14" height="24" fill="#5a3a26"/><circle cx="132" cy="56" r="4" fill="#e3b65a"/><circle cx="48" cy="56" r="4" fill="#e3b65a"/></svg>';
+  }
+
+  function resetAll(){
+    run++; timers.forEach(clearTimeout); timers=[]; data={};
+    chat.innerHTML=''; chat.appendChild(el('div','day','Today'));
+    document.querySelectorAll('.f').forEach(function(f){ f.classList.remove('filled','flash'); f.querySelector('b').textContent='—'; });
+    badge.className='badge'; badge.textContent='Idle';
+    document.getElementById('rt').textContent='—';
+    document.getElementById('cardTime').textContent='Waiting for a message…';
+    copyBtn.disabled=true; step(0); if(mini) miniUpdate(false);
+  }
+
+  async function start(isAuto){
+    resetAll(); auto=isAuto; var me=run;
+    var ok=function(){ return me===run; };
+    await wait(500); if(!ok())return;
+    step(1);
+    inMsg('Hi, I found you on Google. I need a quote for CCTV please','14:32');
+    setField('name','Thabo M.'); setField('source','Google → WhatsApp');
+    document.getElementById('cardTime').textContent='Received 14:32 · you are on an install';
+    badge.className='badge live'; badge.textContent='Collecting';
+    await typing(900); if(!ok())return;
+    step(2);
+    outMsg('Hi Thabo, thanks for messaging A.J Royal CCTV! We\'re on an install right now, so let\'s get your details ready for your quote. Is it for a home or a business?','14:32','AUTO-REPLY');
+    document.getElementById('rt').textContent='3 seconds';
+    var type = await ask(['Home','Business'],0); if(!ok())return;
+    inMsg(type,'14:33'); setField('type',type);
+    step(3);
+    await typing(700); if(!ok())return;
+    outMsg('Great. Which area are you in?','14:33');
+    var area = await ask(['Kempton Park','Edenvale','Benoni','Somewhere else'],0); if(!ok())return;
+    inMsg(area,'14:33'); setField('area',area);
+    await typing(700); if(!ok())return;
+    outMsg('And roughly how many cameras are you thinking?','14:33');
+    var cams = await ask(['2 to 4','5 to 8','9 or more','Not sure yet'],1); if(!ok())return;
+    inMsg(cams,'14:34'); setField('cams',cams);
+    await typing(700); if(!ok())return;
+    outMsg('Last one: a photo of the outside helps us quote faster. Want to send one?','14:34');
+    var ph = await ask(['Send a photo','Skip'],0); if(!ok())return;
+    if(ph==='Send a photo'){ put(el('div','msg in photo', photoSvg()+'<span class="t">14:34</span>')); setField('photo','1 photo of the house front'); }
+    else { inMsg('Skip','14:34'); setField('photo','None, ask on the call'); }
+    await typing(800); if(!ok())return;
+    outMsg('Thanks Thabo, that\'s everything. A.J will send your quote as soon as he\'s off site. 👍','14:34');
+    step(4); document.querySelectorAll('.st').forEach(function(s){ s.classList.add('done'); s.classList.remove('on'); });
+    badge.className='badge ready'; badge.textContent='Ready to quote';
+    copyBtn.disabled=false;
+    miniUpdate(true);
+  }
+
+  function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove('show'); },2600); }
+  copyBtn.addEventListener('click', function(){
+    var txt = 'CCTV quote request\nClient: '+data.name+'\nProperty: '+data.type+'\nArea: '+data.area+'\nCameras: '+data.cams+'\nPhotos: '+data.photo+'\nSource: Google (WhatsApp)';
+    var done=function(){ toast('Copied. Paste it into your QuickBooks estimate.'); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,done); } else done();
+  });
+  document.getElementById('play').addEventListener('click', function(){ start(true); });
+  document.getElementById('reset').addEventListener('click', function(){ start(false); });
+  document.querySelectorAll('[data-play]').forEach(function(a){ a.addEventListener('click', function(){ setTimeout(function(){ start(true); }, reduce?0:450); }); });
+
+  // listing toggle
+  var after = {area:'Serves: Kempton Park and nearby (your areas)',hours:'Open Mon to Sat, 08:00 to 17:00 (your hours)',reviews:'<span class="stars">★★★★★</span> Review requests sent after every install',web:'Website: your page with installs and quote button'};
+  var before = {area:'No area shown',hours:'No hours',reviews:'No reviews yet',web:'No website'};
+  document.querySelectorAll('.toggle button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var a = b.dataset.view==='after';
+      document.querySelectorAll('.toggle button').forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
+      document.querySelectorAll('#listingCard .row').forEach(function(r){
+        var k=r.dataset.r, v=r.querySelector('.v'), s=r.querySelector('small');
+        v.innerHTML = a ? after[k] : before[k];
+        v.className = 'v ' + (a ? 'added' : 'missing');
+        s.className = a ? 'yes' : 'no'; s.textContent = a ? 'ADDED' : 'MISSING';
+      });
+      document.querySelector('#listingCard .cover').textContent = a ? 'Photos of your real installs' : '2 photos today';
+    });
+  });
+
+  // reveal + autoplay when demo first comes into view
+  resetAll(); start(false);
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(n,i){ n.style.transitionDelay=(i%3*80)+'ms'; io.observe(n); });
+  } else { document.querySelectorAll('.reveal').forEach(function(n){ n.classList.add('in'); }); }
+})();
+</script>
+</body>
+</html>
