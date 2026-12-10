@@ -1,15 +1,15 @@
 /* Brief builder: pick needs in 3D (they orbit the core), add details, brief ends on the site. */
-import { THREE, stage, chrome, crystals, glyph, discItems, fieldItems, dust, beams, pin, aim, GEO, crystalMaterial, isMobile } from './core.js';
+import { THREE, stage, chrome, crystals, glyph, discItems, fieldItems, dust, beams, pin, aim, screenPoint, GEO, crystalMaterial, isMobile } from './core.js';
 
 // Optional: a form endpoint (e.g. a Formspree URL) so briefs also reach the team's inbox. Empty = brief stays on the site.
 const ENDPOINT = '';
 
 chrome();
 const NEEDS = [
-  { key: 'websites', name: 'Website', geo: GEO.box, s: .45 },
-  { key: 'followup', name: 'Follow-up system', geo: GEO.torus, s: .56 },
-  { key: 'crm', name: 'CRM', geo: GEO.oct, s: .55 },
-  { key: 'integrations', name: 'Integration', geo: GEO.knot, s: .6 },
+  { key: 'websites', name: 'Website', short: 'Website', geo: GEO.box, s: .45 },
+  { key: 'followup', name: 'Follow-up system', short: 'Follow-up', geo: GEO.torus, s: .56 },
+  { key: 'crm', name: 'CRM', short: 'CRM', geo: GEO.oct, s: .55 },
+  { key: 'integrations', name: 'Integration', short: 'Integration', geo: GEO.knot, s: .6 },
 ];
 const chosen = new Set((new URLSearchParams(location.search).get('need') || '').split(',').filter(k => NEEDS.some(n => n.key === k)));
 const $ = s => document.querySelector(s);
@@ -24,7 +24,7 @@ const render = () => {
 /* the toggles are real buttons: pinned to the 3D crystals, or listed in the panel without WebGL */
 const btns = NEEDS.map(n => {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'lbl'; b.textContent = n.name;
+  b.type = 'button'; b.className = 'lbl'; b.textContent = isMobile() ? n.short : n.name;
   b.onclick = () => toggle(n.key);
   return b;
 });
@@ -48,9 +48,16 @@ function build3d() {
   S.scene.add(field.mesh);
   dust(S, isMobile() ? 500 : 1000, [60, 24, 60], -10);
 
-  const shelf = i => { const a = (200 + i * 47) * Math.PI / 180, k = isMobile() ? .72 : 1; return new V3(Math.cos(a) * 3.5 * k, Math.sin(a) * 2.7 - .2, .4); };
+  // phones: a 2 x 2 grid around the core in the space above the form; desktop: an arc to the left of the core
+  const mob = isMobile(), cells = [[.24, .17], [.76, .17], [.24, .41], [.76, .41]], spots = [];
+  const layoutMob = () => NEEDS.forEach((n, i) => { spots[i] = screenPoint(S, { cam: CAM, focal: F, third: [0, 1] }, cells[i][0], cells[i][1], spots[i] || new V3()); });
+  if (mob) { layoutMob(); addEventListener('resize', () => setTimeout(layoutMob, 50)); }
+  const shelf = i => {
+    if (mob) return spots[i];
+    const a = (200 + i * 47) * Math.PI / 180; return new V3(Math.cos(a) * 3.5, Math.sin(a) * 2.7 - .2, .4);
+  };
   const items = NEEDS.map((n, i) => {
-    const g = glyph(n.geo, n.s, .7);
+    const g = glyph(n.geo, n.s * (mob ? 1.7 : 1), .7);
     g.mesh.position.copy(shelf(i));
     S.scene.add(g.mesh);
     const b = btns[i];
@@ -61,7 +68,9 @@ function build3d() {
       onHover: h => { g.hover(h || chosen.has(n.key) ? 0 : -1); b.classList.toggle('on', !!h); },
       onClick: () => toggle(n.key),
     });
-    pin(S, b, v => v.copy(g.mesh.position), () => 1, [16, -16]);
+    // on phones the labels fade out as the form scrolls up over the shapes
+    if (mob) { b.classList.add('pick'); pin(S, b, v => v.copy(g.mesh.position), () => Math.max(0, 1 - scrollY / 160), [0, 50]); }
+    else pin(S, b, v => v.copy(g.mesh.position), () => 1, [16, -16]);
     return { n, g, i };
   });
   onToggle = k => {

@@ -19,6 +19,7 @@ export const COL = { void: 0x04070a, teal: 0x0a1f22, cyan: 0x3ff5e0, aqua: 0xa8f
 export function chrome() {
   requestAnimationFrame(() => document.body.classList.add('ready'));
   addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('leaving'); });
+  menu();
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
     if (!a || a.target || e.metaKey || e.ctrlKey || !/\.html(\?|#|$)/.test(a.getAttribute('href'))) return;
@@ -34,6 +35,27 @@ export function chrome() {
     document.addEventListener('pointerover', e => document.body.classList.toggle('hot-ui', !!e.target.closest('a,button,input,textarea,select')));
   }
 }
+/* phone menu: the three-line button opens the page list full screen */
+function menu() {
+  const nav = document.querySelector('.nav'), list = nav?.querySelector('nav');
+  if (!list) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'menu-btn';
+  b.setAttribute('aria-label', 'Open menu'); b.setAttribute('aria-expanded', 'false');
+  b.innerHTML = '<i></i><i></i><i></i>';
+  nav.append(b);
+  list.id = 'site-menu'; b.setAttribute('aria-controls', 'site-menu');
+  const set = open => {
+    nav.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
+    b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (open) list.querySelector('a')?.focus();
+  };
+  b.addEventListener('click', () => set(!nav.classList.contains('open')));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); b.focus(); } });
+  list.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+}
+
 export function go(href) {
   document.body.classList.add('leaving');
   if (window.ISO_INTRO) { window.ISO_INTRO.leave(() => { location.href = href; }); return; }
@@ -43,7 +65,7 @@ export function go(href) {
 /* ---------- stage: renderer, bloom, picking, loop ---------- */
 export function stage(canvas) {
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile(), powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch { return null; }
   document.body.classList.add('has-gl');
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -69,7 +91,8 @@ export function stage(canvas) {
 
   const resize = () => {
     w = innerWidth; h = innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile() ? 1.25 : 1.6));
+    // phones get a sharp, smooth image (no jagged edges); bloom is off there, so this stays affordable
+    renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile() ? 2 : 1.6));
     renderer.setSize(w, h, false);
     composer?.setSize(w, h);
     camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -104,12 +127,18 @@ export function stage(canvas) {
   /* register a 3D object as interactive */
   S.interact = (object, o = {}) => targets.push({ object, enabled: o.enabled || (() => true), onHover: o.onHover, onClick: o.onClick });
   S.onTick = f => ticks.push(f);
+  S.pickAt = (x, y) => { pointer.set(x / w * 2 - 1, -(y / h) * 2 + 1); return pickNow(); };
 
   const clock = new THREE.Clock();
-  let t = 0, visible = true;
+  let t = 0, visible = true, frames = 0;
+  const html = document.documentElement;
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (visible) clock.getDelta(); });
   renderer.setAnimationLoop(() => {
     if (!visible) return;
+    // while the intro's void covers the page, draw nothing (two frames first, to compile shaders up front)
+    if (frames > 1 && !window.ISO_GL_READY) { window.ISO_GL_READY = true; dispatchEvent(new Event('iso:gl')); }
+    if (frames > 1 && html.classList.contains('ii-cover')) { clock.getDelta(); return; }
+    frames++;
     const dt = Math.min(clock.getDelta(), .05);
     if (!reduce) t += dt;
     smooth.lerp(pointer, Math.min(1, dt * 4));
@@ -226,9 +255,14 @@ export function crystals(geo, items, o = {}) {
   };
 }
 
-/* single interactive crystal (a "glyph") */
+/* single interactive crystal (a "glyph"). An invisible sphere covers it, so pointing at a hole
+   (the ring, the knot) still counts as pointing at the shape and the hover does not drop. */
+const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 export function glyph(geo, size, glow = .9) {
-  return crystals(geo, [{ p: new V3(), s: size, glow }], { spin: 1, bob: .12 });
+  const g = crystals(geo, [{ p: new V3(), s: size, glow }], { spin: 1, bob: .12 });
+  geo.computeBoundingSphere();
+  g.mesh.add(new THREE.Mesh(new THREE.SphereGeometry(geo.boundingSphere.radius * size * 1.05, 16, 12), hitMat));
+  return g;
 }
 
 /* phyllotaxis disc of cells, slightly domed (the hero "stack") */
@@ -306,11 +340,24 @@ export function dust(S, count = 1400, spread = [60, 24, 120], zOff = -40) {
   S.scene.add(pts);
 
   /* gather targets: a 3D object set by the page, or the DOM control under the pointer */
-  let target3 = null, dom = null;
+  let target3 = null, dom = null, hold = null;
   const goal = new V3(), tmp = new V3();
   S.gather = v => { target3 = v ? (target3 || new V3()).copy(v) : null; };
   document.addEventListener('pointerover', e => { dom = e.target.closest?.('.btn,.lbl,.nav ul a') || null; });
   document.addEventListener('pointerleave', () => { dom = null; });
+  /* press on empty space: stars bunch at the pointer; drag: they follow; release: they go home */
+  const canvas = S.renderer.domElement;
+  canvas.addEventListener('pointerdown', e => {
+    if (S.dragLock || S.pickAt(e.clientX, e.clientY)) return;
+    hold = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  });
+  addEventListener('pointermove', e => { if (hold && e.pointerId === hold.id) { hold.x = e.clientX; hold.y = e.clientY; } }, { passive: true });
+  const release = e => { if (hold && (!e || e.pointerId === hold.id)) hold = null; };
+  addEventListener('pointerup', release); addEventListener('pointercancel', release); addEventListener('blur', () => release());
+  const screenAt = (x, y, depth) => {
+    tmp.set(x / S.w * 2 - 1, -(y / S.h) * 2 + 1, .5).unproject(S.camera);
+    return goal.copy(S.camera.position).add(tmp.sub(S.camera.position).normalize().multiplyScalar(depth));
+  };
   let k = 0, first = true;
   S.onTick((t, dt) => {
     pts.rotation.y = t * .006; pts.position.y = Math.sin(t * .1) * .3;
@@ -318,15 +365,15 @@ export function dust(S, count = 1400, spread = [60, 24, 120], zOff = -40) {
     const u = mat.uniforms;
     u.uT.value = t; u.uAsp.value = S.w / S.h;
     u.uScale.value = S.h * S.renderer.getPixelRatio() / 2;
-    let want = 0;
-    if (target3) { goal.copy(target3); want = 1; }
+    let want = 0, follow = 5;
+    if (hold) { screenAt(hold.x, hold.y, 8); want = 1; follow = 9; }
+    else if (target3) { goal.copy(target3); want = 1; }
     else if (dom && dom.isConnected && getComputedStyle(dom).visibility !== 'hidden') {
       const r = dom.getBoundingClientRect();
-      tmp.set((r.left + r.width / 2) / S.w * 2 - 1, -((r.top + r.height / 2) / S.h) * 2 + 1, .5).unproject(S.camera);
-      goal.copy(S.camera.position).add(tmp.sub(S.camera.position).normalize().multiplyScalar(9));
+      screenAt(r.left + r.width / 2, r.top + r.height / 2, 9);
       want = .85;
     }
-    if (want) { if (first || k < .02) u.uA.value.copy(goal); else u.uA.value.lerp(goal, Math.min(1, dt * 5)); first = false; }
+    if (want) { if (first || k < .02) u.uA.value.copy(goal); else u.uA.value.lerp(goal, Math.min(1, dt * follow)); first = false; }
     k += (want - k) * Math.min(1, dt * (want > k ? 2.6 : 1.8));
     u.uK.value = k;
   });
@@ -425,6 +472,21 @@ export function aim(S, camPos, focal, sx, sy, parallax = .35) {
   cam.lookAt(_t);
 }
 
+/* world point that shows at screen fraction (sx, sy) when the camera rests on a pose,
+   on the plane through the pose's focal point. Used to lay out phones by screen position. */
+export function screenPoint(S, pose, sx, sy, out = new V3()) {
+  const keep = S.smooth.clone();
+  S.smooth.set(0, 0);
+  aim(S, pose.cam, pose.focal, pose.third[0], pose.third[1]);
+  S.smooth.copy(keep);
+  const cam = S.camera;
+  cam.updateMatrixWorld();
+  const dir = cam.getWorldDirection(new V3());
+  const ray = new V3(sx * 2 - 1, -(sy * 2 - 1), .5).unproject(cam).sub(cam.position).normalize();
+  const d = _t.copy(pose.focal).sub(cam.position).dot(dir) / ray.dot(dir);
+  return out.copy(cam.position).addScaledVector(ray, d);
+}
+
 /* ---------- scroll "credits": one scene per section, camera flies between ---------- */
 export function credits(S, defs) {
   const els = [...document.querySelectorAll('.credit')];
@@ -438,6 +500,7 @@ export function credits(S, defs) {
   };
   addEventListener('scroll', read, { passive: true });
   read(); pp = p;
+  snap(defs.length);
   const api = { get p() { return pp; }, near: i => clamp(1 - Math.abs(pp - i) * 1.6, 0, 1) };
   S.onTick((t, dt) => {
     pp = reduce ? p : pp + (p - pp) * Math.min(1, dt * 3.2);
@@ -462,15 +525,87 @@ export function credits(S, defs) {
   return api;
 }
 
+/* ---------- scene snapping: one gesture moves exactly one scene ----------
+   Wheel, swipe and keys each step to the next or previous scene and the page glides there.
+   Trackpad and touch momentum that arrives after the step is ignored, so a scene cannot be skipped. */
+function snap(n) {
+  if (n < 2) return;
+  const max = () => document.documentElement.scrollHeight - innerHeight;
+  const at = () => clamp(Math.round(scrollY / Math.max(1, max()) * (n - 1)), 0, n - 1);
+  let cur = at(), anim = null, quietUntil = 0, lastWheel = 0, acc = 0;
+  const free = () => document.body.classList.contains('menu-open') || document.querySelector('.viewer.open');
+  function goTo(i) {
+    i = clamp(i, 0, n - 1);
+    if (i === cur && !anim) return;
+    cur = i;
+    const from = scrollY, to = max() * i / (n - 1), t0 = performance.now(), dur = reduce ? 0 : 1100;
+    cancelAnimationFrame(anim);
+    const step = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      scrollTo(0, from + (to - from) * e);
+      if (k < 1) anim = requestAnimationFrame(step);
+      else { anim = null; quietUntil = performance.now() + 450; }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  addEventListener('wheel', e => {
+    if (free() || e.ctrlKey) return;
+    e.preventDefault();
+    const now = performance.now(), gap = now - lastWheel;
+    lastWheel = now;
+    // still gliding, or momentum from the last gesture still arriving: ignore it
+    if (anim || now < quietUntil) { if (gap < 220) quietUntil = Math.max(quietUntil, now + 160); return; }
+    if (gap > 220) acc = 0;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 24) { goTo(cur + Math.sign(acc)); acc = 0; }
+  }, { passive: false });
+  let ty = null, tx = 0;
+  addEventListener('touchstart', e => { if (!free()) { ty = e.touches[0].clientY; tx = e.touches[0].clientX; } }, { passive: true });
+  addEventListener('touchmove', e => { if (ty !== null && !free() && e.cancelable && e.touches.length === 1) e.preventDefault(); }, { passive: false });
+  addEventListener('touchend', e => {
+    if (ty === null) return;
+    const dy = ty - e.changedTouches[0].clientY, dx = tx - e.changedTouches[0].clientX;
+    ty = null;
+    if (!anim && Math.abs(dy) > 44 && Math.abs(dy) > Math.abs(dx)) goTo(cur + Math.sign(dy));
+  });
+  addEventListener('keydown', e => {
+    if (free() || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+    else if (e.key === 'End') { e.preventDefault(); goTo(n - 1); }
+    else if (d) { e.preventDefault(); if (!anim) goTo(cur + d); }
+  });
+  // scrollbar drags or anchor jumps: settle on the nearest scene once scrolling stops
+  let idle;
+  addEventListener('scroll', () => {
+    if (anim) return;
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (anim) return;
+      const i = at();
+      if (Math.abs(scrollY - max() * i / (n - 1)) < 2) { cur = i; return; }
+      cur = -1; goTo(i);
+    }, 160);
+  }, { passive: true });
+  addEventListener('resize', () => { if (!anim) scrollTo(0, max() * cur / (n - 1)); });
+}
+
 /* ---------- HTML labels pinned to 3D points ---------- */
 const _v = new V3();
 export function pin(S, el, getWorld, visible = () => 1, off = [18, -18]) {
+  let bw = 0, frame = 0;
   S.onTick(() => {
     getWorld(_v); _v.project(S.camera);
     const o = _v.z < 1 ? visible() : 0;
     el.style.opacity = o;
     el.style.visibility = o < .05 ? 'hidden' : 'visible';
-    el.style.transform = `translate(${(_v.x * .5 + .5) * S.w + off[0]}px,${(-_v.y * .5 + .5) * S.h + off[1]}px)`;
+    if (o < .05) return;
+    // keep every label fully on screen (centred labels use translate -50%)
+    if (!bw || frame++ % 30 === 0) bw = el.offsetWidth;
+    const centred = el.classList.contains('pick'), m = 10;
+    let x = (_v.x * .5 + .5) * S.w + off[0];
+    x = centred ? clamp(x, bw / 2 + m, S.w - bw / 2 - m) : clamp(x, m, S.w - bw - m);
+    el.style.transform = `translate(${x}px,${(-_v.y * .5 + .5) * S.h + off[1]}px)`;
   });
 }
 
@@ -514,7 +649,8 @@ export function gallery(S, samples, center, o = {}) {
     },
   }));
   const canvas = S.renderer.domElement;
-  canvas.addEventListener('pointerdown', e => { if (enabled()) drag = { x: e.clientX, t: target, moved: 0 }; });
+  canvas.addEventListener('pointerdown', e => { if (enabled()) { drag = { x: e.clientX, t: target, moved: 0 }; S.dragLock = true; } });
+  addEventListener('pointerup', () => { S.dragLock = false; });
   addEventListener('pointermove', e => {
     if (!drag) return;
     const dx = e.clientX - drag.x; drag.moved = Math.abs(dx);

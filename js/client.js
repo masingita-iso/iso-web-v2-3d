@@ -45,7 +45,7 @@ function build() {
     const w = wire(S, [new V3(), g.mesh.position.clone().multiplyScalar(.5).add(new V3(0, .25, .2)), g.mesh.position.clone()], .01);
     w.mesh.material.opacity = .25; orbit.add(w.mesh);
     const b = document.createElement('button');
-    b.className = 'lbl'; b.type = 'button'; b.textContent = f.name; b.setAttribute('aria-pressed', 'false');
+    b.className = 'lbl sat'; b.type = 'button'; b.textContent = f.name; b.setAttribute('aria-pressed', 'false');
     labels.append(b);
     const pick = () => select(i);
     b.addEventListener('click', pick);
@@ -56,7 +56,8 @@ function build() {
       onHover: h => { if (sel !== i) g.hover(h ? 0 : -1); b.classList.toggle('on', !!h); },
       onClick: pick,
     });
-    pin(S, b, v => g.mesh.getWorldPosition(v), () => C.near(0), [14, -14]);
+    if (isMobile()) { b.classList.add('pick'); pin(S, b, v => g.mesh.getWorldPosition(v), () => C.near(0), [0, 30]); }
+    else pin(S, b, v => g.mesh.getWorldPosition(v), () => C.near(0), [14, -14]);
     return { g, b, w };
   });
   function select(i) {
@@ -73,6 +74,8 @@ function build() {
     setTimeout(() => { featName.textContent = D.features[i].name; featEl.querySelector('p').textContent = D.features[i].desc; featEl.classList.remove('out'); }, 200);
   }
   S.interact(core.mesh, { enabled: () => C.near(0) > .4, onHover: h => core.hover(h ? 0 : -1), onClick: () => select((sel + 1) % n) });
+  // phones show only the picked feature's label, so start with the first one picked
+  if (isMobile()) select(0);
 
   /* ---------- sample gallery ---------- */
   if (hasWork) {
@@ -100,9 +103,15 @@ function build() {
       if (e.key === 'ArrowRight') gal.next();
       if (e.key === 'ArrowLeft') gal.prev();
     });
-    const grid = new THREE.GridHelper(40, 40, 0x3ff5e0, 0x3ff5e0);
-    grid.material.transparent = true; grid.material.opacity = .07;
-    grid.position.set(G.x, -2.2, G.z - 4); S.scene.add(grid);
+    // a small floor under the ring of samples only, fading out at its edge
+    const R = 5, base = new THREE.GridHelper(R * 2, 10);
+    const grid = new THREE.LineSegments(base.geometry, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uC: { value: new THREE.Color(0x3ff5e0) }, uR: { value: R } },
+      vertexShader: 'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'uniform vec3 uC;uniform float uR;varying vec2 vP;void main(){float f=1.-smoothstep(uR*.35,uR,length(vP));gl_FragColor=vec4(uC*f*.16,1.);}',
+    }));
+    grid.position.set(G.x, -2.2, G.z - 5.2); S.scene.add(grid);
   }
 
   /* ---------- ambient + portal ---------- */

@@ -1,4 +1,4 @@
-import { THREE, stage, chrome, crystals, glyph, discItems, fieldItems, dust, beams, credits, pin, portal, pathPoints, GEO, crystalMaterial, go, isMobile } from './core.js';
+import { THREE, stage, chrome, crystals, glyph, discItems, fieldItems, dust, beams, credits, pin, portal, pathPoints, screenPoint, GEO, crystalMaterial, go, isMobile } from './core.js';
 
 chrome();
 const S = stage(document.getElementById('gl'));
@@ -48,9 +48,18 @@ function build() {
     { name: 'Integrations', href: 'integrations.html', geo: GEO.knot, off: [1.9, -1.55, 0], s: 1 },
   ];
   const pick = (g, href) => { g.st[0].boost = 8; g.hover(0); S.gather(g.mesh.position); setTimeout(() => go(href), 380); };
+  // phones: a clean 2 x 2 grid in the top half of the screen, text below it
+  const mob = isMobile(), cells = [[.27, .2], [.73, .2], [.27, .44], [.73, .44]];
+  const shapes = [];
+  const placeOne = i => {
+    const m = shapes[i].mesh;
+    if (mob) screenPoint(S, { cam: defs[1].cam, focal: F1, third: [0, 1] }, cells[i][0], cells[i][1], m.position);
+    else m.position.copy(F1).add(new V3(...sys[i].off));
+  };
+  if (mob) addEventListener('resize', () => setTimeout(() => shapes.forEach((_, i) => placeOne(i)), 50));
   sys.forEach((s, i) => {
-    const g = glyph(s.geo, s.s * .88);
-    g.mesh.position.copy(F1).add(new V3(...s.off));
+    const g = glyph(s.geo, s.s * (mob ? 1.15 : .88));
+    shapes.push(g); placeOne(i);
     S.scene.add(g.mesh); upd.push(g);
     const a = document.createElement('a');
     a.className = 'lbl pick'; a.href = s.href;
@@ -65,7 +74,8 @@ function build() {
       onHover: h => on(!!h),
       onClick: () => pick(g, s.href),
     });
-    pin(S, a, v => v.copy(g.mesh.position).add(new V3(0, -1.35, 0)), () => C.near(1), [0, 0]);
+    if (mob) pin(S, a, v => v.copy(g.mesh.position), () => C.near(1), [0, 54]);
+    else pin(S, a, v => v.copy(g.mesh.position).add(new V3(0, -1.35, 0)), () => C.near(1), [0, 0]);
     // shapes grow in only when the picker scene comes up, so the hero stays clear
     S.onTick(() => {
       const v = Math.min(1, Math.max(0, (C.p - .35 - i * .04) / .45)), e = v * v * (3 - 2 * v);
@@ -86,7 +96,8 @@ function build() {
   }));
   pLbl.addEventListener('pointerenter', () => { P.hover(true); S.gather(F2); });
   pLbl.addEventListener('pointerleave', () => { P.hover(false); S.gather(null); });
-  pin(S, pLbl, v => v.copy(F2).add(new V3(-1.2, -3.2, 0)), () => C.near(2), [0, 0]);
+  if (mob) pLbl.classList.add('pick');
+  pin(S, pLbl, v => v.copy(F2).add(new V3(mob ? 0 : -1.2, -3.2, 0)), () => C.near(2), [0, 0]);
 
   S.onTick((t, dt) => {
     crystalMaterial.uniforms.uTime.value = t;
