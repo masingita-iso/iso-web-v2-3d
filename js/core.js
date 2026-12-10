@@ -307,24 +307,24 @@ export function dust(S, count = 1400, spread = [60, 24, 120], zOff = -40) {
   g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uT: { value: 0 }, uA: { value: new V3() }, uK: { value: 0 }, uAsp: { value: 1 }, uScale: { value: 400 },
+    uniforms: { uT: { value: 0 }, uA: { value: new V3() }, uK: { value: 0 }, uAsp: { value: 1 }, uScale: { value: 400 }, uTight: { value: 0 },
       uSize: { value: mob ? .075 : .05 }, uAlpha: { value: mob ? .9 : .6 }, uC: { value: new THREE.Color(COL.aqua) } },
     vertexShader: `
-      attribute float aSeed; uniform float uT,uK,uAsp,uScale,uSize; uniform vec3 uA; varying float vW;
+      attribute float aSeed; uniform float uT,uK,uAsp,uScale,uSize,uTight; uniform vec3 uA; varying float vW;
       void main(){
         vec4 wp = modelMatrix * vec4(position,1.);
         mat4 vp = projectionMatrix * viewMatrix;
         vec4 ca = vp * vec4(uA,1.), cp = vp * wp;
         vec2 d = (cp.xy / cp.w - ca.xy / ca.w) * vec2(uAsp, 1.);
-        float w = uK * exp(-dot(d, d) * 2.2) * step(0., cp.w) * step(0., ca.w);
+        float w = uK * exp(-dot(d, d) * mix(2.2, 4.5, uTight)) * step(0., cp.w) * step(0., ca.w);
         w = smoothstep(.04, .9, w * (1.15 - aSeed * .3));
         float ang = uT * (.5 + aSeed * .9) + aSeed * 40.;
-        float rad = .55 + aSeed * 1.5;
+        float rad = mix(.55 + aSeed * 1.5, .07 + aSeed * .4, uTight);
         vec3 o = vec3(cos(ang) * rad, sin(ang * 1.3 + aSeed * 6.) * rad * .55, sin(ang) * rad);
         vec3 p = mix(wp.xyz, uA + o, w);
         vec4 mv = viewMatrix * vec4(p, 1.);
         vW = w;
-        gl_PointSize = uSize * uScale / -mv.z * (1. + w * 1.6);
+        gl_PointSize = uSize * uScale / -mv.z * (1. + w * mix(1.6, .5, uTight));
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
@@ -358,7 +358,43 @@ export function dust(S, count = 1400, spread = [60, 24, 120], zOff = -40) {
     tmp.set(x / S.w * 2 - 1, -(y / S.h) * 2 + 1, .5).unproject(S.camera);
     return goal.copy(S.camera.position).add(tmp.sub(S.camera.position).normalize().multiplyScalar(depth));
   };
-  let k = 0, first = true;
+  /* short trail of sparks left behind a dragged cluster */
+  const TN = 90, tPos = new Float32Array(TN * 3), tLife = new Float32Array(TN);
+  const tg = new THREE.BufferGeometry();
+  tg.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
+  tg.setAttribute('aLife', new THREE.BufferAttribute(tLife, 1));
+  const tMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uScale: mat.uniforms.uScale, uSize: mat.uniforms.uSize, uC: mat.uniforms.uC },
+    vertexShader: `attribute float aLife; uniform float uScale,uSize; varying float vL;
+      void main(){ vL = aLife; vec4 mv = viewMatrix * vec4(position,1.);
+        gl_PointSize = uSize * uScale / -mv.z * (.4 + aLife * 1.3); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uC; varying float vL;
+      void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(uC * smoothstep(.5, .1, d) * vL * vL * .9, 1.); }`,
+  });
+  const trail = new THREE.Points(tg, tMat);
+  trail.frustumCulled = false;
+  S.scene.add(trail);
+  let head = 0, prevSet = false;
+  const prev = new V3();
+  function trailStep(anchor, dt) {
+    for (let i = 0; i < TN; i++) tLife[i] = Math.max(0, tLife[i] - dt * 1.7);
+    if (anchor) {
+      if (!prevSet) { prev.copy(anchor); prevSet = true; }
+      const moved = prev.distanceTo(anchor), n = reduce ? 0 : Math.min(8, Math.ceil(moved / .07));
+      if (moved > .015) for (let j = 0; j < n; j++) {
+        const f = (j + 1) / n;
+        tPos[head * 3] = prev.x + (anchor.x - prev.x) * f + rand(-.07, .07);
+        tPos[head * 3 + 1] = prev.y + (anchor.y - prev.y) * f + rand(-.07, .07);
+        tPos[head * 3 + 2] = prev.z + (anchor.z - prev.z) * f + rand(-.07, .07);
+        tLife[head] = 1; head = (head + 1) % TN;
+      }
+      prev.copy(anchor);
+    } else prevSet = false;
+    tg.attributes.position.needsUpdate = true;
+    tg.attributes.aLife.needsUpdate = true;
+  }
+  let k = 0, tight = 0, first = true;
   S.onTick((t, dt) => {
     pts.rotation.y = t * .006; pts.position.y = Math.sin(t * .1) * .3;
     pts.updateMatrixWorld();
@@ -376,6 +412,10 @@ export function dust(S, count = 1400, spread = [60, 24, 120], zOff = -40) {
     if (want) { if (first || k < .02) u.uA.value.copy(goal); else u.uA.value.lerp(goal, Math.min(1, dt * follow)); first = false; }
     k += (want - k) * Math.min(1, dt * (want > k ? 2.6 : 1.8));
     u.uK.value = k;
+    // a pressed cluster is small; hover gathers stay wide. On release it keeps its size while the stars go home
+    if (want) tight += ((hold ? 1 : 0) - tight) * Math.min(1, dt * 8);
+    u.uTight.value = tight;
+    trailStep(hold ? u.uA.value : null, dt);
   });
   return pts;
 }
@@ -617,7 +657,7 @@ export function gallery(S, samples, center, o = {}) {
   const side = new THREE.MeshBasicMaterial({ color: 0x0a1f22 });
   const slabs = samples.map((s, i) => {
     const tex = loader.load(s.img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const front = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true });
+    const front = new THREE.MeshBasicMaterial({ map: tex, color: 0xb4bcbc, toneMapped: false, transparent: true });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.25, .09), [side, side, side, side, front, side]);
     const edge = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: COL.cyan, transparent: true, opacity: .35 }));
     mesh.add(edge);
@@ -659,6 +699,8 @@ export function gallery(S, samples, center, o = {}) {
   addEventListener('pointerup', () => { if (drag && drag.moved > 4) target = Math.round(target / step) * step; drag = null; });
 
   S.onTick((t, dt) => {
+    const shown = o.reveal ? o.reveal() : 1;
+    grp.visible = shown > .02;
     const k = reduce ? 1 : Math.min(1, dt * 5);
     vel = (target - theta) * k; theta += vel;
     const a = norm(Math.round(-theta / step));
@@ -672,8 +714,8 @@ export function gallery(S, samples, center, o = {}) {
       sl.mesh.rotation.x = -S.smooth.y * .12 * sl.h;
       sl.mesh.rotation.y = S.smooth.x * .18 * sl.h - vel * 2;
       sl.mesh.scale.setScalar(.82 + front * .2 + sl.h * .05);
-      sl.front.opacity = .35 + front * .65;
-      sl.edge.material.opacity = .15 + front * .35 + sl.h * .5;
+      sl.front.opacity = (.35 + front * .65) * shown;
+      sl.edge.material.opacity = (.15 + front * .35 + sl.h * .5) * shown;
     });
   });
   return api;

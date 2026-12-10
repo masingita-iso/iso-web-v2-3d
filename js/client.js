@@ -80,7 +80,7 @@ function build() {
   /* ---------- sample gallery ---------- */
   if (hasWork) {
     const open = viewer();
-    const gal = gallery(S, D.samples, G, { enabled: () => C.near(1) > .5, onOpen: s => open(s) });
+    const gal = gallery(S, D.samples, G, { enabled: () => C.near(1) > .5, reveal: () => Math.min(1, Math.max(0, (C.p - .35) / .45)), onOpen: s => open(s) });
     const el = q => document.querySelector(q);
     const box = el('[data-g]');
     const show = i => {
@@ -112,6 +112,7 @@ function build() {
       fragmentShader: 'uniform vec3 uC;uniform float uR;varying vec2 vP;void main(){float f=1.-smoothstep(uR*.35,uR,length(vP));gl_FragColor=vec4(uC*f*.16,1.);}',
     }));
     grid.position.set(G.x, -2.2, G.z - 5.2); S.scene.add(grid);
+    S.onTick(() => { grid.visible = C.p > .5; }); // from the first scene it reads as a streak across the text
   }
 
   /* ---------- ambient + portal ---------- */
