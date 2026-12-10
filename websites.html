@@ -9,18 +9,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600&family=Unbounded:wght@300;600;700&display=swap">
 <link rel="stylesheet" href="css/v2.css">
+<link rel="icon" href="img/iso-mark.svg" type="image/svg+xml">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<script src="js/intro.js"></script>
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="gl" aria-hidden="true"></canvas>
-<div class="vignette" aria-hidden="true"></div><div class="thirds" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
 <div class="labels"></div>
 <div class="cursor" aria-hidden="true"></div><div class="fade" aria-hidden="true"></div>
 
 <header class="nav">
-  <a href="index.html" class="logo" aria-label="ISO home"><i></i><span>ISO</span></a>
+  <a href="index.html" class="logo" aria-label="ISO home"><img src="img/iso-mark.svg" alt="" width="26" height="26"><span>ISO</span></a>
   <nav aria-label="Main"><ul>
     <li><a href="index.html">Home</a></li>
     <li><a href="websites.html" aria-current="page">Websites</a></li>
@@ -73,7 +75,7 @@
 </main>
 
 <div class="hud mono" aria-hidden="true"><span>Scene <b data-scene>01</b> / 03</span><span class="bar"><i></i></span></div>
-<div class="hint mono" aria-hidden="true">Touch the crystals &middot; G for thirds</div>
+<div class="hint mono" aria-hidden="true">Touch the crystals</div>
 <div class="scroll-cue mono" aria-hidden="true">Scroll<i></i></div>
 
 <script type="application/json" id="data">{"key": "websites", "features": [{"name": "Hand-coded", "desc": "No templates. Every page is built around how your customers buy."}, {"name": "Mobile first", "desc": "Most clients find you on a phone, so we design there first."}, {"name": "Quote forms", "desc": "Short forms that turn a visitor into an enquiry in seconds."}, {"name": "Google ready", "desc": "Clean structure, fast pages and local search basics from day one."}, {"name": "Yours to keep", "desc": "You own the site and the content. Always."}], "samples": [{"name": "Life Kitchens Co", "desc": "Made-to-measure kitchens in Sandton, with an online kitchen designer so buyers plan before they ask for a quote.", "tags": ["Website", "Kitchen designer", "Sandton"], "url": "work/life-kitchens/index.html", "img": "img/work/life-kitchens.webp"}, {"name": "Andrew Handyman Construction", "desc": "Building, roofing, plumbing and tiling across Johannesburg. Every trade on one clear page.", "tags": ["Website", "Lead capture", "Johannesburg"], "url": "work/andrew-handyman/index.html", "img": "img/work/andrew-handyman.webp"}, {"name": "Rofhiwatech", "desc": "CCTV installation in Kempton Park. Shows homeowners how they watch their cameras from anywhere, then books the install.", "tags": ["Website", "Security", "Kempton Park"], "url": "work/rofhiwatech/index.html", "img": "img/work/rofhiwatech.webp"}, {"name": "Poolboi Everything", "desc": "A bold, simple site for a pool service brand, built to turn a quick look into a booked visit.", "tags": ["Website", "Brand"], "url": "work/poolboi/index.html", "img": "img/work/poolboi.webp"}]}</script>

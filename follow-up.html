@@ -9,18 +9,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600&family=Unbounded:wght@300;600;700&display=swap">
 <link rel="stylesheet" href="css/v2.css">
+<link rel="icon" href="img/iso-mark.svg" type="image/svg+xml">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<script src="js/intro.js"></script>
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="gl" aria-hidden="true"></canvas>
-<div class="vignette" aria-hidden="true"></div><div class="thirds" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
 <div class="labels"></div>
 <div class="cursor" aria-hidden="true"></div><div class="fade" aria-hidden="true"></div>
 
 <header class="nav">
-  <a href="index.html" class="logo" aria-label="ISO home"><i></i><span>ISO</span></a>
+  <a href="index.html" class="logo" aria-label="ISO home"><img src="img/iso-mark.svg" alt="" width="26" height="26"><span>ISO</span></a>
   <nav aria-label="Main"><ul>
     <li><a href="index.html">Home</a></li>
     <li><a href="websites.html">Websites</a></li>
@@ -73,7 +75,7 @@
 </main>
 
 <div class="hud mono" aria-hidden="true"><span>Scene <b data-scene>01</b> / 03</span><span class="bar"><i></i></span></div>
-<div class="hint mono" aria-hidden="true">Touch the crystals &middot; G for thirds</div>
+<div class="hint mono" aria-hidden="true">Touch the crystals</div>
 <div class="scroll-cue mono" aria-hidden="true">Scroll<i></i></div>
 
 <script type="application/json" id="data">{"key": "followup", "features": [{"name": "Instant replies", "desc": "Every new enquiry gets an answer in seconds, day or night."}, {"name": "Quote nudges", "desc": "Quotes that go quiet get a polite reminder at the right time."}, {"name": "Rebooking", "desc": "Past clients are reminded when it is time to book again."}, {"name": "Review requests", "desc": "Happy clients are asked for a Google review after the job."}, {"name": "Owner alerts", "desc": "You hear about a hot lead the moment it lands."}], "samples": [{"name": "A.J Royal CCTV: Enquiry Desk", "desc": "Answers Google enquiries instantly while the team is up a ladder on an install. No lead waits.", "tags": ["Instant replies", "Enquiry desk", "Demo"], "url": "work/aj-royal/index.html", "img": "img/work/aj-royal.webp"}, {"name": "Hustle n Shine: Rebooking", "desc": "Mobile detailing that books itself again. Past clients get a reminder right when their car is due.", "tags": ["Rebooking", "Reminders", "Demo"], "url": "work/hustle-n-shine/index.html", "img": "img/work/hustle-n-shine.webp"}, {"name": "Life Kitchens Co: Quote Desk", "desc": "The owner's side of the system: every quote, follow-up and review request in one calm desk.", "tags": ["Quote tracking", "Follow-ups", "Reviews"], "url": "work/life-kitchens/system.html", "img": "img/work/life-kitchens-desk.webp"}]}</script>

@@ -15,13 +15,10 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = x => x * x * (3 - 2 * x);
 export const COL = { void: 0x04070a, teal: 0x0a1f22, cyan: 0x3ff5e0, aqua: 0xa8fff4, crimson: 0xc8161d };
 
-/* ---------- page chrome: fade-in, page transitions, cursor, thirds guide ---------- */
+/* ---------- page chrome: fade-in, page transitions, cursor ---------- */
 export function chrome() {
   requestAnimationFrame(() => document.body.classList.add('ready'));
   addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('leaving'); });
-  addEventListener('keydown', e => {
-    if (e.key.toLowerCase() === 'g' && !/INPUT|TEXTAREA/.test(e.target.tagName)) document.body.classList.toggle('show-thirds');
-  });
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
     if (!a || a.target || e.metaKey || e.ctrlKey || !/\.html(\?|#|$)/.test(a.getAttribute('href'))) return;
@@ -39,6 +36,7 @@ export function chrome() {
 }
 export function go(href) {
   document.body.classList.add('leaving');
+  if (window.ISO_INTRO) { window.ISO_INTRO.leave(() => { location.href = href; }); return; }
   setTimeout(() => { location.href = href; }, reduce ? 0 : 420);
 }
 
@@ -49,6 +47,8 @@ export function stage(canvas) {
   catch { return null; }
   document.body.classList.add('has-gl');
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // phones run without bloom, so lift exposure and glow to keep them bright
+  if (isMobile()) { renderer.toneMappingExposure = 1.7; crystalMat.uniforms.uGain.value = 2.1; }
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(COL.void);
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 220);
@@ -129,7 +129,7 @@ export function stage(canvas) {
 /* ---------- glass crystal material (instanced, faceted, fresnel rim, glow) ---------- */
 const crystalMat = new THREE.ShaderMaterial({
   uniforms: { uTime: { value: 0 }, uDeep: { value: new THREE.Color(0x05181a) }, uCyan: { value: new THREE.Color(COL.cyan) },
-    uAqua: { value: new THREE.Color(COL.aqua) }, uRed: { value: new THREE.Color(COL.crimson) } },
+    uAqua: { value: new THREE.Color(COL.aqua) }, uRed: { value: new THREE.Color(COL.crimson) }, uGain: { value: 1 } },
   vertexShader: `
     attribute float aGlow; attribute float aHover; attribute float aRed;
     varying vec3 vW; varying vec3 vL; varying float vG; varying float vH; varying float vR; varying float vD;
@@ -140,7 +140,7 @@ const crystalMat = new THREE.ShaderMaterial({
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: `
-    uniform float uTime; uniform vec3 uDeep,uCyan,uAqua,uRed;
+    uniform float uTime,uGain; uniform vec3 uDeep,uCyan,uAqua,uRed;
     varying vec3 vW,vL; varying float vG,vH,vR,vD;
     void main(){
       vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
@@ -148,9 +148,9 @@ const crystalMat = new THREE.ShaderMaterial({
       float fr = pow(1. - abs(dot(n, v)), 2.2);
       float facet = .5 + .5 * dot(n, normalize(vec3(.4,.8,.5)));
       float core = pow(clamp(1. - length(vL) * .9, 0., 1.), 1.6);
-      float g = vG * (.8 + .2 * sin(uTime * (1.2 + vG * 2.) + vG * 37.)) + vH * 1.4;
+      float g = vG * (.8 + .2 * sin(uTime * (1.2 + vG * 2.) + vG * 37.)) + vH * 1.4 + (uGain - 1.) * .2;
       vec3 tint = mix(uCyan, uRed, vR);
-      vec3 col = uDeep * (.6 + facet * .6) + tint * (core * .75 + facet * .12) * g + uAqua * fr * (.18 + g * .6);
+      vec3 col = uDeep * (.6 + facet * .6) * uGain + (tint * (core * .75 + facet * .12) * g + uAqua * fr * (.18 + g * .6)) * uGain;
       col = mix(col, vec3(.016,.027,.039), 1. - exp(-vD * vD * .00045));
       gl_FragColor = vec4(col, 1.);
     }`
@@ -256,20 +256,80 @@ export function fieldItems(n, box, avoid = [], clear = 4) {
   return out;
 }
 
-/* dust motes */
+/* dust motes (the "stars"). Stars near a hovered item on screen gather and orbit it.
+   S.gather(worldVec3 | null) sets the 3D target; hovering a button or label gathers them there too. */
 export function dust(S, count = 1400, spread = [60, 24, 120], zOff = -40) {
-  const pos = new Float32Array(count * 3);
+  const mob = isMobile();
+  count = Math.round(count * 1.3);
+  const pos = new Float32Array(count * 3), seed = new Float32Array(count);
   for (let i = 0; i < count; i++) {
     pos[i * 3] = rand(-.5, .5) * spread[0];
     pos[i * 3 + 1] = rand(-.5, .5) * spread[1];
     pos[i * 3 + 2] = rand(-.5, .5) * spread[2] + zOff;
+    seed[i] = Math.random();
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: COL.aqua, size: .045, transparent: true, opacity: .55,
-    depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+  g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uA: { value: new V3() }, uK: { value: 0 }, uAsp: { value: 1 }, uScale: { value: 400 },
+      uSize: { value: mob ? .075 : .05 }, uAlpha: { value: mob ? .9 : .6 }, uC: { value: new THREE.Color(COL.aqua) } },
+    vertexShader: `
+      attribute float aSeed; uniform float uT,uK,uAsp,uScale,uSize; uniform vec3 uA; varying float vW;
+      void main(){
+        vec4 wp = modelMatrix * vec4(position,1.);
+        mat4 vp = projectionMatrix * viewMatrix;
+        vec4 ca = vp * vec4(uA,1.), cp = vp * wp;
+        vec2 d = (cp.xy / cp.w - ca.xy / ca.w) * vec2(uAsp, 1.);
+        float w = uK * exp(-dot(d, d) * 2.2) * step(0., cp.w) * step(0., ca.w);
+        w = smoothstep(.04, .9, w * (1.15 - aSeed * .3));
+        float ang = uT * (.5 + aSeed * .9) + aSeed * 40.;
+        float rad = .55 + aSeed * 1.5;
+        vec3 o = vec3(cos(ang) * rad, sin(ang * 1.3 + aSeed * 6.) * rad * .55, sin(ang) * rad);
+        vec3 p = mix(wp.xyz, uA + o, w);
+        vec4 mv = viewMatrix * vec4(p, 1.);
+        vW = w;
+        gl_PointSize = uSize * uScale / -mv.z * (1. + w * 1.6);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 uC; uniform float uAlpha; varying float vW;
+      void main(){
+        float d = length(gl_PointCoord - .5);
+        float a = smoothstep(.5, .1, d) * (uAlpha + vW * .6);
+        gl_FragColor = vec4(uC * a * (1. + vW), 1.);
+      }`,
+  });
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
   S.scene.add(pts);
-  S.onTick(t => { pts.rotation.y = t * .006; pts.position.y = Math.sin(t * .1) * .3; });
+
+  /* gather targets: a 3D object set by the page, or the DOM control under the pointer */
+  let target3 = null, dom = null;
+  const goal = new V3(), tmp = new V3();
+  S.gather = v => { target3 = v ? (target3 || new V3()).copy(v) : null; };
+  document.addEventListener('pointerover', e => { dom = e.target.closest?.('.btn,.lbl,.nav ul a') || null; });
+  document.addEventListener('pointerleave', () => { dom = null; });
+  let k = 0, first = true;
+  S.onTick((t, dt) => {
+    pts.rotation.y = t * .006; pts.position.y = Math.sin(t * .1) * .3;
+    pts.updateMatrixWorld();
+    const u = mat.uniforms;
+    u.uT.value = t; u.uAsp.value = S.w / S.h;
+    u.uScale.value = S.h * S.renderer.getPixelRatio() / 2;
+    let want = 0;
+    if (target3) { goal.copy(target3); want = 1; }
+    else if (dom && dom.isConnected && getComputedStyle(dom).visibility !== 'hidden') {
+      const r = dom.getBoundingClientRect();
+      tmp.set((r.left + r.width / 2) / S.w * 2 - 1, -((r.top + r.height / 2) / S.h) * 2 + 1, .5).unproject(S.camera);
+      goal.copy(S.camera.position).add(tmp.sub(S.camera.position).normalize().multiplyScalar(9));
+      want = .85;
+    }
+    if (want) { if (first || k < .02) u.uA.value.copy(goal); else u.uA.value.lerp(goal, Math.min(1, dt * 5)); first = false; }
+    k += (want - k) * Math.min(1, dt * (want > k ? 2.6 : 1.8));
+    u.uK.value = k;
+  });
   return pts;
 }
 
