@@ -17,8 +17,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;
   background:radial-gradient(40% 50% at 66% 50%,rgba(63,245,224,.18),transparent 70%),var(--void)}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;
-  background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
 .vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.75))}
 
 /* ---------- intro + loader (js/intro.js) ---------- */

@@ -1,5 +1,5 @@
 /* Brief builder: pick needs in 3D (they orbit the core), add details, brief ends on the site. */
-import { THREE, stage, chrome, crystals, glyph, discItems, fieldItems, dust, beams, pin, aim, screenPoint, GEO, crystalMaterial, isMobile } from './core.js';
+import { THREE, stage, chrome, crystals, glyph, discItems, fieldItems, dust, pin, aim, screenPoint, GEO, crystalMaterial, isMobile } from './core.js';
 
 // Optional: a form endpoint (e.g. a Formspree URL) so briefs also reach the team's inbox. Empty = brief stays on the site.
 const ENDPOINT = '';
@@ -43,7 +43,6 @@ function build3d() {
 
   const core = crystals(GEO.cell, discItems(isMobile() ? 50 : 70, 1.7, .08), { bob: .02 });
   S.scene.add(core.mesh);
-  beams(S, new V3(0, -.6, -.6), 12, 1.5, 9);
   const field = crystals(GEO.cell, fieldItems(isMobile() ? 90 : 180, [-28, 28, -10, 10, -40, 8], [F, CAM], 5), { bob: .2 });
   S.scene.add(field.mesh);
   dust(S, isMobile() ? 500 : 1000, [60, 24, 60], -10);

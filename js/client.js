@@ -1,5 +1,5 @@
 /* Client pages (websites, follow-up, crm, integrations): signature 3D object, sample gallery, portal. */
-import { THREE, stage, chrome, crystals, glyph, fieldItems, dust, beams, credits, pin, portal, pathPoints, gallery, viewer, wire, GEO, crystalMaterial, go, isMobile } from './core.js';
+import { THREE, stage, chrome, crystals, glyph, fieldItems, dust, credits, pin, portal, reveal, pathPoints, gallery, viewer, wire, GEO, crystalMaterial, go, isMobile } from './core.js';
 
 chrome();
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -25,7 +25,6 @@ function build() {
   const coreGeo = { websites: GEO.box, followup: GEO.torus, crm: GEO.oct, integrations: GEO.knot }[D.key];
   const core = glyph(coreGeo, D.key === 'integrations' ? 1.1 : 1.05, 1);
   hub.add(core.mesh); upd.push(core);
-  beams(S, new V3(0, -1.2, -1.2), 10, 1.6, 8);
 
   const n = D.features.length;
   const layout = i => {
@@ -121,6 +120,7 @@ function build() {
   dust(S, isMobile() ? 600 : 1300, [70, 26, 90], -18);
 
   const P = portal(S, F2, 2.3);
+  S.onTick(() => reveal(P.group, (C.p - (defs.length - 2) - .35) / .45));
   const pLbl = document.createElement('a');
   pLbl.className = 'lbl'; pLbl.href = `start.html?need=${D.key}`; pLbl.textContent = 'Enter: build your brief';
   labels.append(pLbl);

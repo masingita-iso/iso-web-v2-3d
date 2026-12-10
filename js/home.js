@@ -1,4 +1,4 @@
-import { THREE, stage, chrome, crystals, glyph, discItems, fieldItems, dust, beams, credits, pin, portal, pathPoints, screenPoint, GEO, crystalMaterial, go, isMobile } from './core.js';
+import { THREE, stage, chrome, crystals, glyph, discItems, fieldItems, dust, credits, pin, portal, reveal, pathPoints, screenPoint, GEO, crystalMaterial, go, isMobile } from './core.js';
 
 chrome();
 const S = stage(document.getElementById('gl'));
@@ -21,7 +21,6 @@ function build() {
   const stack = crystals(GEO.cell, discItems(isMobile() ? 64 : 92, 2.7), { bob: .02 });
   S.scene.add(stack.mesh);
   upd.push(stack);
-  beams(S, new V3(0, -.6, -.7), 14, 2.2, 9);
   const lp = new V3();
   S.interact(stack.mesh, {
     enabled: () => C.near(0) > .3,
@@ -86,6 +85,7 @@ function build() {
 
   /* portal: the way into the brief builder */
   const P = portal(S, F2);
+  S.onTick(() => reveal(P.group, (C.p - 1.35) / .45));
   const pLbl = document.createElement('a');
   pLbl.className = 'lbl'; pLbl.href = 'start.html'; pLbl.textContent = 'Enter: build your brief';
   labels.append(pLbl);

@@ -77,7 +77,7 @@ export function stage(canvas) {
   const bloomOn = !isMobile();
   let composer, bloom;
   if (bloomOn) {
-    composer = new EffectComposer(renderer);
+    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     composer.addPass(new RenderPass(scene, camera));
     bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .55, .5, .62);
     composer.addPass(bloom);
@@ -92,8 +92,9 @@ export function stage(canvas) {
   const resize = () => {
     w = innerWidth; h = innerHeight;
     // phones get a sharp, smooth image (no jagged edges); bloom is off there, so this stays affordable
-    renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile() ? 2 : 1.6));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, false);
+    composer?.setPixelRatio(renderer.getPixelRatio());
     composer?.setSize(w, h);
     camera.aspect = w / h; camera.updateProjectionMatrix();
   };
@@ -420,33 +421,6 @@ export function dust(S, count = 1400, spread = [60, 24, 120], zOff = -40) {
   return pts;
 }
 
-/* light beams rising behind an object */
-export function beams(S, center, count = 16, radius = 2.6, height = 9) {
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uC: { value: new THREE.Color(COL.cyan) } },
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: 'attribute float aSeed;varying vec2 vUv;varying float vS;void main(){vUv=uv;vS=aSeed;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform float uTime;uniform vec3 uC;varying vec2 vUv;varying float vS;
-      void main(){float edge=1.-abs(vUv.x-.5)*2.;float fade=pow(1.-vUv.y,1.6)*smoothstep(0.,.08,vUv.y);
-      float pulse=.55+.45*sin(vUv.y*14.-uTime*(1.2+vS)+vS*20.);
-      gl_FragColor=vec4(uC*edge*edge*fade*pulse*.55,1.);}`
-  });
-  const grp = new THREE.Group();
-  for (let i = 0; i < count; i++) {
-    const g = new THREE.PlaneGeometry(rand(.04, .16), height * rand(.6, 1));
-    g.translate(0, g.parameters.height / 2, 0);
-    g.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(4).fill(Math.random()), 1));
-    const b = new THREE.Mesh(g, mat);
-    const a = rand(0, 6.28), r = Math.sqrt(Math.random()) * radius;
-    b.position.set(Math.cos(a) * r, Math.sin(a) * r * .8 - 1, rand(-1.2, -.3));
-    grp.add(b);
-  }
-  grp.position.copy(center);
-  S.scene.add(grp);
-  S.onTick(t => { mat.uniforms.uTime.value = t; });
-  return grp;
-}
-
 /* glowing line through points */
 export function wire(S, points, radius = .018, color = COL.cyan) {
   const curve = new THREE.CatmullRomCurve3(points);
@@ -464,6 +438,13 @@ export function pathPoints(defs, steps = 40) {
     out.push(new V3().lerpVectors(a.cam, b.cam, f % 1));
   }
   return out;
+}
+
+/* grow an object in as its scene arrives (v: 0 hidden, 1 full) */
+export function reveal(obj, v) {
+  const k = clamp(v, 0, 1), e = k * k * (3 - 2 * k);
+  obj.visible = e > .01;
+  obj.scale.setScalar(Math.max(.001, e));
 }
 
 /* portal: ring of cells around a glowing core; the way into the brief builder */
